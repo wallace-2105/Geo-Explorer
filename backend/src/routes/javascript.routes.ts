@@ -15,7 +15,7 @@ router.get("/phases", (req, res) => {
   }
 
   const phases = getJavascriptPhases(level, difficulty);
-  
+
   // Remove a solução da resposta enviada ao cliente
   const safePhases = phases.map((p) => {
     const { solution, ...safePhase } = p;
@@ -28,7 +28,7 @@ router.get("/phases", (req, res) => {
 // GET /api/javascript/phases/:id
 router.get("/phases/:id", (req, res) => {
   const challenge = getJavascriptChallenge(req.params["id"]);
-  
+
   if (!challenge) {
     res.status(404).json({ error: "Desafio não encontrado." });
     return;
