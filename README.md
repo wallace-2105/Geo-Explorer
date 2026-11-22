@@ -32,6 +32,7 @@ O foco central da plataforma foi adotar o estado da arte do desenvolvimento web,
 ## 🚀 Tecnologias Utilizadas
 
 ### 🖥️ Frontend
+
 <p>
   <img src="https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
@@ -45,6 +46,7 @@ O foco central da plataforma foi adotar o estado da arte do desenvolvimento web,
 - UI elegante e acessível com **shadcn/ui** (Radix Primitives) e **TailwindCSS**.
 
 ### ⚙️ Backend
+
 <p>
   <img src="https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js" />
   <img src="https://img.shields.io/badge/Express.js-404D59?style=for-the-badge" alt="Express.js" />
@@ -57,6 +59,7 @@ O foco central da plataforma foi adotar o estado da arte do desenvolvimento web,
 - Autenticação e proteção de rotas com **JWT (JSON Web Tokens)**.
 
 ### ☁️ Infraestrutura & DevOps
+
 <p>
   <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
   <img src="https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Vercel" />
@@ -84,20 +87,24 @@ O foco central da plataforma foi adotar o estado da arte do desenvolvimento web,
 Certifique-se de ter o [Node.js](https://nodejs.org/) instalado em seu ambiente. Você precisará de uma conta no **Supabase** para configurar o banco de dados.
 
 ### 1. Clonando o Repositório
+
 ```bash
 git clone https://github.com/wallace-2105/Geo-Explorer.git
 cd Geo-Explorer
 ```
 
 ### 2. Instalação das Dependências
+
 ```bash
 npm install
 ```
 
 ### 3. Configuração de Variáveis de Ambiente
+
 Você deverá criar e preencher as chaves de API nos arquivos `.env`.
 
 Na raiz do projeto (`.env`):
+
 ```env
 VITE_SUPABASE_URL="sua_url_do_supabase"
 VITE_SUPABASE_ANON_KEY="sua_chave_anonima_do_supabase"
@@ -106,6 +113,7 @@ VITE_USE_MOCKS="false"
 ```
 
 Dentro da pasta do servidor (`backend/.env`):
+
 ```env
 DATABASE_URL="sua_url_postresql_do_supabase"
 DIRECT_URL="sua_url_postresql_direct_do_supabase"
@@ -113,39 +121,65 @@ SUPABASE_JWT_SECRET="seu_jwt_secret"
 ```
 
 ### 4. Sincronização do Banco de Dados
+
 Gere o Client do Prisma e sincronize as tabelas no PostgreSQL:
+
 ```bash
 npx prisma generate --schema=backend/prisma/schema.prisma
 npx prisma db push --schema=backend/prisma/schema.prisma
 ```
 
 ### 5. Iniciando a Aplicação
+
 O sistema foi configurado para rodar as duas pontas da arquitetura de forma independente. Em seu terminal, inicie a API:
+
 ```bash
 npm run dev:api
 ```
 
 Em outro terminal, inicie o ambiente de desenvolvimento do Frontend:
+
 ```bash
 npm run dev
 ```
 
-A API estará respondendo em `http://localhost:3000` e a interface visual em `http://localhost:5173`.
+A API estará respondendo em `http://localhost:3334` e a interface visual em `http://localhost:8080`.
+
+## 🚀 Produção (Vercel + Render)
+
+O frontend é uma aplicação TanStack Start SSR. O build já fixa o preset Nitro da Vercel e gera `.vercel/output`; na Vercel, mantenha o comando de build `npm run build` e configure:
+
+```env
+VITE_API_URL=https://SEU-SERVICO.onrender.com/api
+VITE_USE_MOCKS=false
+VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
+VITE_SUPABASE_ANON_KEY=sua-chave-publicavel-ou-anon
+```
+
+Publique o backend como um Web Service separado no Render, com build `npm ci && npm run build:api` e start `npm run start:api`. No Render configure `NODE_ENV=production`, `PORT`, `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_JWT_SECRET` e `CORS_ORIGIN=https://SEU-DOMINIO.vercel.app` (domínios adicionais são separados por vírgula). Rode `npm run db:push` com as credenciais do banco antes do primeiro deploy.
+
+No Supabase, inclua a URL pública da Vercel em **Authentication → URL Configuration** (Site URL e Redirect URLs) e habilite os provedores OAuth usados no login. Nunca exponha `DATABASE_URL`, `DIRECT_URL`, `SUPABASE_JWT_SECRET` ou chaves de IA no frontend.
 
 ---
 
 ## 🤖 Servidor MCP (Model Context Protocol)
-O Geo-Explorer pode servir como provedor de contexto e ferramentas para Agentes de IA. 
-O servidor MCP expõe as *tools*: `list_learning_trails`, `get_learning_trail`, `generate_challenge`, `get_challenge`, `generate_certificate`, `get_certificate` e `get_learning_progress`.
+
+O Geo-Explorer pode servir como provedor de contexto e ferramentas para Agentes de IA.
+O servidor MCP expõe as _tools_: `list_learning_trails`, `get_learning_trail`, `generate_challenge`, `get_challenge`, `generate_certificate`, `get_certificate` e `get_learning_progress`.
 Para rodar via STDIO (como esperado por clientes MCP):
+
 ```bash
 npm run dev:mcp
 ```
-*(Para configurar em clientes como Cursor ou Claude Desktop, aponte o comando para `npx tsx backend/src/mcp/index.ts`)*.
+
+_(Para configurar em clientes como Cursor ou Claude Desktop, aponte o comando para `npx tsx backend/src/mcp/index.ts`)_.
 
 ---
+
 ## ✅ Testes e Qualidade
+
 O projeto é coberto por testes rápidos utilizando o **Vitest**, garantindo que as regras de negócio, a resposta da API e o MCP funcionem perfeitamente.
+
 ```bash
 npm run test        # Roda a suíte de testes (7 testes core)
 npm run typecheck   # Valida a tipagem estática do Front e Back
@@ -153,6 +187,7 @@ npm run lint        # Análise de estilo de código
 ```
 
 ---
+
 <p align="center">
   Desenvolvido com 🩵 focando sempre na melhor experiência e qualidade técnica.
 </p>
