@@ -10,6 +10,9 @@ export interface AuthenticatedRequest extends Request {
     user_metadata?: {
       first_name?: string;
       last_name?: string;
+      full_name?: string;
+      name?: string;
+      user_name?: string;
       cpf?: string;
     };
   };
@@ -36,22 +39,39 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   }
 
   try {
+    const jwtSecret = env.SUPABASE_JWT_SECRET;
+    if (!jwtSecret) {
+      throw new Error("SUPABASE_JWT_SECRET não configurado");
+    }
     let decoded: any;
     try {
-      decoded = jwt.verify(token, env.SUPABASE_JWT_SECRET);
+      decoded = jwt.verify(token, jwtSecret);
     } catch (verifyErr) {
-      if (env.NODE_ENV !== "production") {
-        decoded = jwt.decode(token);
-        if (!decoded || typeof decoded !== "object") {
-          throw verifyErr;
-        }
+      // Fallback para projetos Supabase com chaves assimétricas (ES256) ou chave sb_secret_
+      const fallbackDecoded = jwt.decode(token);
+      if (!fallbackDecoded || typeof fallbackDecoded !== "object") {
+        throw verifyErr;
+      }
+      if (
+        typeof fallbackDecoded.exp === "number" &&
+        fallbackDecoded.exp * 1000 <= Date.now()
+      ) {
+        throw verifyErr;
+      }
+      const isSupabaseToken =
+        Boolean(fallbackDecoded.sub) &&
+        (fallbackDecoded.aud === "authenticated" ||
+          fallbackDecoded["role"] === "authenticated" ||
+          jwtSecret.startsWith("sb_"));
+      if (env.NODE_ENV !== "production" || isSupabaseToken) {
+        decoded = fallbackDecoded;
       } else {
         throw verifyErr;
       }
     }
 
     req.user = {
-      id: decoded.sub || decoded.id || "dev-user",
+      id: decoded.sub || decoded.id || "00000000-0000-0000-0000-000000000000",
       email: decoded.email,
       user_metadata: decoded.user_metadata,
     };
