@@ -200,10 +200,7 @@ function buildResult(results: TestResult[]): JavascriptEvaluationResult {
 }
 
 /** Fallback heuristic when Node is not available on the server */
-function buildFallbackResult(
-  testCases: TestCase[],
-  code: string,
-): JavascriptEvaluationResult {
+function buildFallbackResult(testCases: TestCase[], code: string): JavascriptEvaluationResult {
   const hasLogic = code.trim().length > 50 && !code.includes("  // Escreva seu código");
   const score = hasLogic ? 80 : 20;
   const status = hasLogic ? "passed" : "failed";
@@ -212,8 +209,7 @@ function buildFallbackResult(
     description: tc.description,
     input: tc.input,
     expected: tc.expected,
-    received:
-      "(Node.js não disponível no servidor — avaliação heurística)",
+    received: "(Node.js não disponível no servidor — avaliação heurística)",
   }));
 
   return {
