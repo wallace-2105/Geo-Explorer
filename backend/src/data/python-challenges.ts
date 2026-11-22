@@ -31,15 +31,13 @@ const iniciante_easy: PythonChallenge[] = [
     level: "Iniciante",
     difficulty: "easy",
     title: "Soma de lista",
-    description:
-      "Dada uma lista de números inteiros, retorne a soma de todos os elementos.",
+    description: "Dada uma lista de números inteiros, retorne a soma de todos os elementos.",
     requirements: [
       "A função recebe uma lista de inteiros chamada `numeros`.",
       "Retorne a soma total dos elementos.",
       "Para lista vazia, retorne 0.",
     ],
-    starterCode:
-      "def resolver(numeros):\n    # Retorne a soma de todos os elementos\n    pass\n",
+    starterCode: "def resolver(numeros):\n    # Retorne a soma de todos os elementos\n    pass\n",
     solution: "def resolver(numeros):\n    return sum(numeros)\n",
     testCases: [
       { input: "[1, 2, 3, 4, 5]", expected: "15", description: "Lista simples" },
@@ -57,14 +55,12 @@ const iniciante_easy: PythonChallenge[] = [
     level: "Iniciante",
     difficulty: "easy",
     title: "Maior e menor da lista",
-    description:
-      "Dada uma lista de números, retorne uma tupla com o menor e o maior valor.",
+    description: "Dada uma lista de números, retorne uma tupla com o menor e o maior valor.",
     requirements: [
       "A função recebe uma lista `numeros` com pelo menos 1 elemento.",
       "Retorne uma tupla `(menor, maior)`.",
     ],
-    starterCode:
-      "def resolver(numeros):\n    # Retorne (menor, maior)\n    pass\n",
+    starterCode: "def resolver(numeros):\n    # Retorne (menor, maior)\n    pass\n",
     solution: "def resolver(numeros):\n    return (min(numeros), max(numeros))\n",
     testCases: [
       { input: "[3, 1, 4, 1, 5, 9]", expected: "(1, 9)", description: "Lista variada" },
@@ -89,10 +85,8 @@ const iniciante_easy: PythonChallenge[] = [
       "Conte as letras a, e, i, o, u (case-insensitive).",
       "Retorne o total como inteiro.",
     ],
-    starterCode:
-      "def resolver(texto):\n    # Conte as vogais\n    pass\n",
-    solution:
-      "def resolver(texto):\n    return sum(1 for c in texto.lower() if c in 'aeiou')\n",
+    starterCode: "def resolver(texto):\n    # Conte as vogais\n    pass\n",
+    solution: "def resolver(texto):\n    return sum(1 for c in texto.lower() if c in 'aeiou')\n",
     testCases: [
       { input: "'Hello World'", expected: "3", description: "Frase simples" },
       { input: "'Python'", expected: "1", description: "Uma vogal" },
@@ -114,8 +108,7 @@ const iniciante_easy: PythonChallenge[] = [
       "A função recebe uma string `texto`.",
       "Retorne a string com os caracteres na ordem inversa.",
     ],
-    starterCode:
-      "def resolver(texto):\n    # Retorne o texto invertido\n    pass\n",
+    starterCode: "def resolver(texto):\n    # Retorne o texto invertido\n    pass\n",
     solution: "def resolver(texto):\n    return texto[::-1]\n",
     testCases: [
       { input: "'Python'", expected: "nohtyP", description: "Palavra simples" },
@@ -140,8 +133,7 @@ const iniciante_easy: PythonChallenge[] = [
       "Remova espaços e converta para minúsculas antes de comparar.",
       "Retorne True ou False.",
     ],
-    starterCode:
-      "def resolver(texto):\n    # Retorne True se for palíndromo\n    pass\n",
+    starterCode: "def resolver(texto):\n    # Retorne True se for palíndromo\n    pass\n",
     solution:
       "def resolver(texto):\n    s = texto.lower().replace(' ', '')\n    return s == s[::-1]\n",
     testCases: [
@@ -152,7 +144,11 @@ const iniciante_easy: PythonChallenge[] = [
       { input: "'a'", expected: "True", description: "Um caractere" },
     ],
     hint: "Normalize o texto (lowercase + sem espaços) e compare com o inverso.",
-    example: { input: "'racecar'", output: "True", explanation: "'racecar' lido ao contrário é 'racecar'" },
+    example: {
+      input: "'racecar'",
+      output: "True",
+      explanation: "'racecar' lido ao contrário é 'racecar'",
+    },
   },
 ];
 
@@ -177,14 +173,23 @@ const iniciante_medium: PythonChallenge[] = [
     solution:
       "def resolver(n):\n    resultado = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            resultado.append('FizzBuzz')\n        elif i % 3 == 0:\n            resultado.append('Fizz')\n        elif i % 5 == 0:\n            resultado.append('Buzz')\n        else:\n            resultado.append(str(i))\n    return resultado\n",
     testCases: [
-      { input: "15", expected: "['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz']", description: "N=15" },
+      {
+        input: "15",
+        expected:
+          "['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz']",
+        description: "N=15",
+      },
       { input: "1", expected: "['1']", description: "N=1" },
       { input: "5", expected: "['1', '2', 'Fizz', '4', 'Buzz']", description: "N=5" },
       { input: "3", expected: "['1', '2', 'Fizz']", description: "N=3" },
       { input: "0", expected: "[]", description: "N=0" },
     ],
     hint: "Verifique divisibilidade por 15 primeiro (para FizzBuzz), depois por 3, depois por 5.",
-    example: { input: "5", output: "['1', '2', 'Fizz', '4', 'Buzz']", explanation: "3 → Fizz, 5 → Buzz" },
+    example: {
+      input: "5",
+      output: "['1', '2', 'Fizz', '4', 'Buzz']",
+      explanation: "3 → Fizz, 5 → Buzz",
+    },
   },
   {
     id: "py-ini-med-2",
@@ -198,8 +203,7 @@ const iniciante_medium: PythonChallenge[] = [
       "A função recebe uma lista `itens`.",
       "Retorne os itens únicos na ordem em que apareceram pela primeira vez.",
     ],
-    starterCode:
-      "def resolver(itens):\n    # Remova duplicatas mantendo a ordem\n    pass\n",
+    starterCode: "def resolver(itens):\n    # Remova duplicatas mantendo a ordem\n    pass\n",
     solution:
       "def resolver(itens):\n    vistos = set()\n    resultado = []\n    for item in itens:\n        if item not in vistos:\n            vistos.add(item)\n            resultado.append(item)\n    return resultado\n",
     testCases: [
@@ -230,14 +234,26 @@ const iniciante_medium: PythonChallenge[] = [
     solution:
       "def resolver(texto):\n    contagem = {}\n    for palavra in texto.lower().split():\n        contagem[palavra] = contagem.get(palavra, 0) + 1\n    return contagem\n",
     testCases: [
-      { input: "'ola mundo ola'", expected: "{'ola': 2, 'mundo': 1}", description: "Palavra repetida" },
-      { input: "'Python é incrível'", expected: "{'python': 1, 'é': 1, 'incrível': 1}", description: "Sem repetição" },
+      {
+        input: "'ola mundo ola'",
+        expected: "{'ola': 2, 'mundo': 1}",
+        description: "Palavra repetida",
+      },
+      {
+        input: "'Python é incrível'",
+        expected: "{'python': 1, 'é': 1, 'incrível': 1}",
+        description: "Sem repetição",
+      },
       { input: "'a a a'", expected: "{'a': 3}", description: "Três repetições" },
       { input: "''", expected: "{}", description: "Texto vazio" },
       { input: "'Ola OLA ola'", expected: "{'ola': 3}", description: "Case-insensitive" },
     ],
     hint: "Use `.lower().split()` para dividir as palavras normalizadas.",
-    example: { input: "'oi oi tchau'", output: "{'oi': 2, 'tchau': 1}", explanation: "'oi' aparece 2 vezes" },
+    example: {
+      input: "'oi oi tchau'",
+      output: "{'oi': 2, 'tchau': 1}",
+      explanation: "'oi' aparece 2 vezes",
+    },
   },
   {
     id: "py-ini-med-4",
@@ -252,8 +268,7 @@ const iniciante_medium: PythonChallenge[] = [
       "Fibonacci: 0, 1, 1, 2, 3, 5, 8, 13...",
       "Para n=0 retorne [], para n=1 retorne [0].",
     ],
-    starterCode:
-      "def resolver(n):\n    # Retorne os primeiros n números de Fibonacci\n    pass\n",
+    starterCode: "def resolver(n):\n    # Retorne os primeiros n números de Fibonacci\n    pass\n",
     solution:
       "def resolver(n):\n    if n == 0: return []\n    if n == 1: return [0]\n    seq = [0, 1]\n    while len(seq) < n:\n        seq.append(seq[-1] + seq[-2])\n    return seq\n",
     testCases: [
@@ -279,8 +294,7 @@ const iniciante_medium: PythonChallenge[] = [
       "Ignore espaços e diferenças de maiúscula/minúscula.",
       "Retorne True ou False.",
     ],
-    starterCode:
-      "def resolver(s1, s2):\n    # Verifique se s1 e s2 são anagramas\n    pass\n",
+    starterCode: "def resolver(s1, s2):\n    # Verifique se s1 e s2 são anagramas\n    pass\n",
     solution:
       "def resolver(s1, s2):\n    normalize = lambda s: sorted(s.lower().replace(' ', ''))\n    return normalize(s1) == normalize(s2)\n",
     testCases: [
@@ -291,7 +305,11 @@ const iniciante_medium: PythonChallenge[] = [
       { input: "'abc', 'abcd'", expected: "False", description: "Tamanhos diferentes" },
     ],
     hint: "Normalize as duas strings (lowercase, sem espaços), ordene e compare.",
-    example: { input: "'listen', 'silent'", output: "True", explanation: "Mesmas letras, ordens diferentes" },
+    example: {
+      input: "'listen', 'silent'",
+      output: "True",
+      explanation: "Mesmas letras, ordens diferentes",
+    },
   },
 ];
 
@@ -305,15 +323,13 @@ const iniciante_hard: PythonChallenge[] = [
     level: "Iniciante",
     difficulty: "hard",
     title: "Número Romano para Inteiro",
-    description:
-      "Converta um número romano (string) para seu valor inteiro correspondente.",
+    description: "Converta um número romano (string) para seu valor inteiro correspondente.",
     requirements: [
       "A função recebe uma string `romano` com algarismos romanos válidos.",
       "Valores: I=1, V=5, X=10, L=50, C=100, D=500, M=1000.",
       "Quando um valor menor precede um maior, subtrai (ex: IV=4).",
     ],
-    starterCode:
-      "def resolver(romano):\n    # Converta romano para inteiro\n    pass\n",
+    starterCode: "def resolver(romano):\n    # Converta romano para inteiro\n    pass\n",
     solution:
       "def resolver(romano):\n    valores = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    prev = 0\n    for c in reversed(romano):\n        val = valores[c]\n        if val < prev:\n            total -= val\n        else:\n            total += val\n        prev = val\n    return total\n",
     testCases: [
@@ -339,19 +355,25 @@ const iniciante_hard: PythonChallenge[] = [
       "Retorne a transposta: o elemento [i][j] vira [j][i].",
       "A matriz pode não ser quadrada.",
     ],
-    starterCode:
-      "def resolver(matriz):\n    # Retorne a transposta da matriz\n    pass\n",
-    solution:
-      "def resolver(matriz):\n    return [list(linha) for linha in zip(*matriz)]\n",
+    starterCode: "def resolver(matriz):\n    # Retorne a transposta da matriz\n    pass\n",
+    solution: "def resolver(matriz):\n    return [list(linha) for linha in zip(*matriz)]\n",
     testCases: [
-      { input: "[[1,2,3],[4,5,6]]", expected: "[[1, 4], [2, 5], [3, 6]]", description: "2x3 → 3x2" },
+      {
+        input: "[[1,2,3],[4,5,6]]",
+        expected: "[[1, 4], [2, 5], [3, 6]]",
+        description: "2x3 → 3x2",
+      },
       { input: "[[1,2],[3,4]]", expected: "[[1, 3], [2, 4]]", description: "2x2" },
       { input: "[[1]]", expected: "[[1]]", description: "1x1" },
       { input: "[[1,2,3]]", expected: "[[1], [2], [3]]", description: "1x3 → 3x1" },
       { input: "[[1],[2],[3]]", expected: "[[1, 2, 3]]", description: "3x1 → 1x3" },
     ],
     hint: "Use `zip(*matriz)` para transpor, e converta cada elemento para lista.",
-    example: { input: "[[1,2],[3,4]]", output: "[[1, 3], [2, 4]]", explanation: "Linhas viram colunas" },
+    example: {
+      input: "[[1,2],[3,4]]",
+      output: "[[1, 3], [2, 4]]",
+      explanation: "Linhas viram colunas",
+    },
   },
   {
     id: "py-ini-hard-3",
@@ -393,8 +415,7 @@ const iniciante_hard: PythonChallenge[] = [
       "Retorne True se todos os pares estão corretamente abertos e fechados.",
       "Retorne False caso contrário.",
     ],
-    starterCode:
-      "def resolver(s):\n    # Verifique se os parênteses estão balanceados\n    pass\n",
+    starterCode: "def resolver(s):\n    # Verifique se os parênteses estão balanceados\n    pass\n",
     solution:
       "def resolver(s):\n    pilha = []\n    pares = {')': '(', '}': '{', ']': '['}\n    for c in s:\n        if c in '({[':\n            pilha.append(c)\n        elif c in ')}]':\n            if not pilha or pilha[-1] != pares[c]:\n                return False\n            pilha.pop()\n    return len(pilha) == 0\n",
     testCases: [
@@ -420,15 +441,18 @@ const iniciante_hard: PythonChallenge[] = [
       "Ex: 'aabcccdddd' → 'a2b1c3d4'.",
       "Se o resultado comprimido for >= original, retorne a original.",
     ],
-    starterCode:
-      "def resolver(s):\n    # Comprima a string\n    pass\n",
+    starterCode: "def resolver(s):\n    # Comprima a string\n    pass\n",
     solution:
       "def resolver(s):\n    if not s:\n        return s\n    comprimida = ''\n    contagem = 1\n    for i in range(1, len(s)):\n        if s[i] == s[i-1]:\n            contagem += 1\n        else:\n            comprimida += s[i-1] + str(contagem)\n            contagem = 1\n    comprimida += s[-1] + str(contagem)\n    return comprimida if len(comprimida) < len(s) else s\n",
     testCases: [
       { input: "'aabcccdddd'", expected: "a2b1c3d4", description: "Comprime" },
       { input: "'abc'", expected: "abc", description: "Não reduz (a1b1c1 >= abc)" },
       { input: "'aaa'", expected: "a3", description: "Todos iguais, comprime" },
-      { input: "'aabb'", expected: "aabb", description: "a2b2 = 4, original = 4, retorna original" },
+      {
+        input: "'aabb'",
+        expected: "aabb",
+        description: "a2b2 = 4, original = 4, retorna original",
+      },
       { input: "''", expected: "", description: "Vazia" },
     ],
     hint: "Percorra a string contando repetições. Compare o tamanho antes de retornar.",
@@ -455,8 +479,7 @@ const intermediario_easy: PythonChallenge[] = [
     ],
     starterCode:
       "def resolver(n):\n    # Retorne os quadrados dos pares de 1 a n (list comprehension)\n    pass\n",
-    solution:
-      "def resolver(n):\n    return [x**2 for x in range(1, n+1) if x % 2 == 0]\n",
+    solution: "def resolver(n):\n    return [x**2 for x in range(1, n+1) if x % 2 == 0]\n",
     testCases: [
       { input: "10", expected: "[4, 16, 36, 64, 100]", description: "N=10" },
       { input: "1", expected: "[]", description: "N=1, sem pares" },
@@ -481,12 +504,14 @@ const intermediario_easy: PythonChallenge[] = [
       "Transforme cada uma para maiúsculas.",
       "Retorne a lista resultante.",
     ],
-    starterCode:
-      "def resolver(palavras):\n    # Filtre e transforme a lista\n    pass\n",
-    solution:
-      "def resolver(palavras):\n    return [p.upper() for p in palavras if len(p) > 3]\n",
+    starterCode: "def resolver(palavras):\n    # Filtre e transforme a lista\n    pass\n",
+    solution: "def resolver(palavras):\n    return [p.upper() for p in palavras if len(p) > 3]\n",
     testCases: [
-      { input: "['oi', 'python', 'dev', 'code']", expected: "['PYTHON', 'CODE']", description: "Mix de tamanhos" },
+      {
+        input: "['oi', 'python', 'dev', 'code']",
+        expected: "['PYTHON', 'CODE']",
+        description: "Mix de tamanhos",
+      },
       { input: "['a', 'bb', 'ccc']", expected: "[]", description: "Nenhuma passa o filtro" },
       { input: "['hello', 'world']", expected: "['HELLO', 'WORLD']", description: "Todas passam" },
       { input: "[]", expected: "[]", description: "Lista vazia" },
@@ -508,8 +533,7 @@ const intermediario_easy: PythonChallenge[] = [
       "Retorne todos os elementos em uma lista plana.",
       "Apenas um nível de aninhamento (não recursivo).",
     ],
-    starterCode:
-      "def resolver(lista):\n    # Achate a lista\n    pass\n",
+    starterCode: "def resolver(lista):\n    # Achate a lista\n    pass\n",
     solution:
       "def resolver(lista):\n    return [item for sublist in lista for item in (sublist if isinstance(sublist, list) else [sublist])]\n",
     testCases: [
@@ -540,14 +564,30 @@ const intermediario_easy: PythonChallenge[] = [
     solution:
       "def resolver(pares):\n    grupos = {}\n    for chave, valor in pares:\n        grupos.setdefault(chave, []).append(valor)\n    return grupos\n",
     testCases: [
-      { input: "[('a',1),('b',2),('a',3)]", expected: "{'a': [1, 3], 'b': [2]}", description: "Chave repetida" },
+      {
+        input: "[('a',1),('b',2),('a',3)]",
+        expected: "{'a': [1, 3], 'b': [2]}",
+        description: "Chave repetida",
+      },
       { input: "[('x',10)]", expected: "{'x': [10]}", description: "Uma tupla" },
       { input: "[]", expected: "{}", description: "Vazio" },
-      { input: "[('a',1),('a',2),('a',3)]", expected: "{'a': [1, 2, 3]}", description: "Mesma chave" },
-      { input: "[('a',1),('b',2),('c',3)]", expected: "{'a': [1], 'b': [2], 'c': [3]}", description: "Chaves únicas" },
+      {
+        input: "[('a',1),('a',2),('a',3)]",
+        expected: "{'a': [1, 2, 3]}",
+        description: "Mesma chave",
+      },
+      {
+        input: "[('a',1),('b',2),('c',3)]",
+        expected: "{'a': [1], 'b': [2], 'c': [3]}",
+        description: "Chaves únicas",
+      },
     ],
     hint: "Use `dict.setdefault(chave, []).append(valor)` para criar a lista automaticamente.",
-    example: { input: "[('a',1),('b',2),('a',3)]", output: "{'a': [1, 3], 'b': [2]}", explanation: "Valores agrupados por chave" },
+    example: {
+      input: "[('a',1),('b',2),('a',3)]",
+      output: "{'a': [1, 3], 'b': [2]}",
+      explanation: "Valores agrupados por chave",
+    },
   },
   {
     id: "py-int-easy-5",
@@ -561,8 +601,7 @@ const intermediario_easy: PythonChallenge[] = [
       "A função recebe `itens` e `n`.",
       "Retorne os N mais frequentes. Em caso de empate, qualquer ordem é aceita.",
     ],
-    starterCode:
-      "def resolver(itens, n):\n    # Retorne os N mais frequentes\n    pass\n",
+    starterCode: "def resolver(itens, n):\n    # Retorne os N mais frequentes\n    pass\n",
     solution:
       "from collections import Counter\ndef resolver(itens, n):\n    return [item for item, _ in Counter(itens).most_common(n)]\n",
     testCases: [
@@ -573,7 +612,11 @@ const intermediario_easy: PythonChallenge[] = [
       { input: "[1,2,2,3,3,3], 2", expected: "[3, 2]", description: "Top 2 por frequência" },
     ],
     hint: "Use `collections.Counter` e seu método `.most_common(n)`.",
-    example: { input: "[1,1,2,3], 2", output: "[1, 2]", explanation: "1 aparece 2x, 2 e 3 aparecem 1x" },
+    example: {
+      input: "[1,1,2,3], 2",
+      output: "[1, 2]",
+      explanation: "1 aparece 2x, 2 e 3 aparecem 1x",
+    },
   },
 ];
 
@@ -594,8 +637,7 @@ const intermediario_medium: PythonChallenge[] = [
       "Implemente busca binária (não use `.index()`).",
       "Retorne o índice ou -1.",
     ],
-    starterCode:
-      "def resolver(lista, alvo):\n    # Implemente busca binária\n    pass\n",
+    starterCode: "def resolver(lista, alvo):\n    # Implemente busca binária\n    pass\n",
     solution:
       "def resolver(lista, alvo):\n    esq, dir = 0, len(lista) - 1\n    while esq <= dir:\n        meio = (esq + dir) // 2\n        if lista[meio] == alvo:\n            return meio\n        elif lista[meio] < alvo:\n            esq = meio + 1\n        else:\n            dir = meio - 1\n    return -1\n",
     testCases: [
@@ -614,19 +656,21 @@ const intermediario_medium: PythonChallenge[] = [
     level: "Intermediário",
     difficulty: "medium",
     title: "Mergesort",
-    description:
-      "Implemente o algoritmo Merge Sort para ordenar uma lista de inteiros.",
+    description: "Implemente o algoritmo Merge Sort para ordenar uma lista de inteiros.",
     requirements: [
       "A função recebe uma lista `numeros`.",
       "Implemente Merge Sort recursivamente.",
       "Retorne a lista ordenada (não modifique a original).",
     ],
-    starterCode:
-      "def resolver(numeros):\n    # Implemente Merge Sort\n    pass\n",
+    starterCode: "def resolver(numeros):\n    # Implemente Merge Sort\n    pass\n",
     solution:
       "def resolver(numeros):\n    if len(numeros) <= 1:\n        return numeros\n    meio = len(numeros) // 2\n    esq = resolver(numeros[:meio])\n    dir = resolver(numeros[meio:])\n    return merge(esq, dir)\n\ndef merge(esq, dir):\n    resultado = []\n    i = j = 0\n    while i < len(esq) and j < len(dir):\n        if esq[i] <= dir[j]:\n            resultado.append(esq[i]); i += 1\n        else:\n            resultado.append(dir[j]); j += 1\n    return resultado + esq[i:] + dir[j:]\n",
     testCases: [
-      { input: "[38,27,43,3,9,82,10]", expected: "[3, 9, 10, 27, 38, 43, 82]", description: "Lista aleatória" },
+      {
+        input: "[38,27,43,3,9,82,10]",
+        expected: "[3, 9, 10, 27, 38, 43, 82]",
+        description: "Lista aleatória",
+      },
       { input: "[5,4,3,2,1]", expected: "[1, 2, 3, 4, 5]", description: "Invertida" },
       { input: "[1]", expected: "[1]", description: "Um elemento" },
       { input: "[]", expected: "[]", description: "Vazia" },
@@ -648,8 +692,7 @@ const intermediario_medium: PythonChallenge[] = [
       "Retorne True se nenhum número 1-9 se repete.",
       "Zeros são ignorados.",
     ],
-    starterCode:
-      "def resolver(linha):\n    # Valide a linha do sudoku\n    pass\n",
+    starterCode: "def resolver(linha):\n    # Valide a linha do sudoku\n    pass\n",
     solution:
       "def resolver(linha):\n    numeros = [n for n in linha if n != 0]\n    return len(numeros) == len(set(numeros))\n",
     testCases: [
@@ -660,7 +703,11 @@ const intermediario_medium: PythonChallenge[] = [
       { input: "[1,1,0,0,0,0,0,0,0]", expected: "False", description: "1 repetido" },
     ],
     hint: "Filtre os zeros, depois compare `len` com `len(set(...))`.",
-    example: { input: "[1,2,0,4,0,6,7,0,9]", output: "True", explanation: "Sem repetições nos não-zeros" },
+    example: {
+      input: "[1,2,0,4,0,6,7,0,9]",
+      output: "True",
+      explanation: "Sem repetições nos não-zeros",
+    },
   },
   {
     id: "py-int-med-4",
@@ -674,12 +721,15 @@ const intermediario_medium: PythonChallenge[] = [
       "A função recebe uma lista `numeros` com pelo menos um elemento.",
       "Retorne a soma máxima (pode ser negativa se todos forem negativos).",
     ],
-    starterCode:
-      "def resolver(numeros):\n    # Algoritmo de Kadane\n    pass\n",
+    starterCode: "def resolver(numeros):\n    # Algoritmo de Kadane\n    pass\n",
     solution:
       "def resolver(numeros):\n    max_atual = max_global = numeros[0]\n    for n in numeros[1:]:\n        max_atual = max(n, max_atual + n)\n        max_global = max(max_global, max_atual)\n    return max_global\n",
     testCases: [
-      { input: "[-2,1,-3,4,-1,2,1,-5,4]", expected: "6", description: "Exemplo clássico [4,-1,2,1]=6" },
+      {
+        input: "[-2,1,-3,4,-1,2,1,-5,4]",
+        expected: "6",
+        description: "Exemplo clássico [4,-1,2,1]=6",
+      },
       { input: "[1]", expected: "1", description: "Um elemento" },
       { input: "[-1,-2,-3]", expected: "-1", description: "Todos negativos" },
       { input: "[5,4,-1,7,8]", expected: "23", description: "Array todo positivo" },
@@ -701,8 +751,7 @@ const intermediario_medium: PythonChallenge[] = [
       "O formato é sempre: dígito(s) seguido(s) de letra.",
       "Retorne a string decodificada.",
     ],
-    starterCode:
-      "def resolver(encoded):\n    # Decodifique a string RLE\n    pass\n",
+    starterCode: "def resolver(encoded):\n    # Decodifique a string RLE\n    pass\n",
     solution:
       "import re\ndef resolver(encoded):\n    return ''.join(c * int(n) for n, c in re.findall(r'(\\d+)([a-zA-Z])', encoded))\n",
     testCases: [
@@ -739,14 +788,31 @@ const intermediario_hard: PythonChallenge[] = [
     solution:
       "def resolver(operacoes):\n    class Pilha:\n        def __init__(self):\n            self._dados = []\n        def empilhar(self, valor):\n            self._dados.append(valor)\n        def desempilhar(self):\n            return self._dados.pop() if self._dados else None\n        def topo(self):\n            return self._dados[-1] if self._dados else None\n        def esta_vazia(self):\n            return len(self._dados) == 0\n    pilha = Pilha()\n    resultados = []\n    for op in operacoes:\n        if op[0] == 'empilhar': pilha.empilhar(op[1])\n        elif op[0] == 'desempilhar': resultados.append(pilha.desempilhar())\n        elif op[0] == 'topo': resultados.append(pilha.topo())\n        elif op[0] == 'esta_vazia': resultados.append(pilha.esta_vazia())\n    return resultados\n",
     testCases: [
-      { input: "[('empilhar',1),('empilhar',2),('topo',),('desempilhar',),('esta_vazia',)]", expected: "[2, 2, False]", description: "Sequência básica" },
+      {
+        input: "[('empilhar',1),('empilhar',2),('topo',),('desempilhar',),('esta_vazia',)]",
+        expected: "[2, 2, False]",
+        description: "Sequência básica",
+      },
       { input: "[('esta_vazia',)]", expected: "[True]", description: "Vazia inicial" },
       { input: "[('desempilhar',)]", expected: "[None]", description: "Desempilhar vazia" },
-      { input: "[('empilhar',5),('desempilhar',),('esta_vazia',)]", expected: "[5, True]", description: "Empilha e desempilha" },
-      { input: "[('empilhar',1),('empilhar',2),('empilhar',3),('desempilhar',),('desempilhar',),('topo',)]", expected: "[3, 2, 1]", description: "LIFO" },
+      {
+        input: "[('empilhar',5),('desempilhar',),('esta_vazia',)]",
+        expected: "[5, True]",
+        description: "Empilha e desempilha",
+      },
+      {
+        input:
+          "[('empilhar',1),('empilhar',2),('empilhar',3),('desempilhar',),('desempilhar',),('topo',)]",
+        expected: "[3, 2, 1]",
+        description: "LIFO",
+      },
     ],
     hint: "Pilha é LIFO — Last In, First Out. Use `.append()` e `.pop()` da lista Python.",
-    example: { input: "[('empilhar',1),('topo',)]", output: "[1]", explanation: "Topo após empilhar 1 é 1" },
+    example: {
+      input: "[('empilhar',1),('topo',)]",
+      output: "[1]",
+      explanation: "Topo após empilhar 1 é 1",
+    },
   },
   {
     id: "py-int-hard-2",
@@ -761,8 +827,7 @@ const intermediario_hard: PythonChallenge[] = [
       "Para n negativo, retorne 1 / x^|n|.",
       "Use exponenciação por quadrado (O(log n)).",
     ],
-    starterCode:
-      "def resolver(x, n):\n    # Calcule x^n sem ** ou pow()\n    pass\n",
+    starterCode: "def resolver(x, n):\n    # Calcule x^n sem ** ou pow()\n    pass\n",
     solution:
       "def resolver(x, n):\n    if n < 0:\n        x = 1 / x\n        n = -n\n    resultado = 1.0\n    while n > 0:\n        if n % 2 == 1:\n            resultado *= x\n        x *= x\n        n //= 2\n    return resultado\n",
     testCases: [
@@ -788,16 +853,29 @@ const intermediario_hard: PythonChallenge[] = [
       "Retorne o número de ilhas.",
       "Use DFS ou BFS para explorar cada ilha.",
     ],
-    starterCode:
-      "def resolver(grade):\n    # Conte as ilhas\n    pass\n",
+    starterCode: "def resolver(grade):\n    # Conte as ilhas\n    pass\n",
     solution:
       "def resolver(grade):\n    if not grade: return 0\n    linhas, colunas = len(grade), len(grade[0])\n    grade = [list(linha) for linha in grade]\n    def dfs(i, j):\n        if i < 0 or i >= linhas or j < 0 or j >= colunas or grade[i][j] != '1': return\n        grade[i][j] = '0'\n        dfs(i+1,j); dfs(i-1,j); dfs(i,j+1); dfs(i,j-1)\n    count = 0\n    for i in range(linhas):\n        for j in range(colunas):\n            if grade[i][j] == '1':\n                dfs(i, j)\n                count += 1\n    return count\n",
     testCases: [
-      { input: "[['1','1','1','1','0'],['1','1','0','1','0'],['1','1','0','0','0'],['0','0','0','0','0']]", expected: "1", description: "Uma ilha grande" },
-      { input: "[['1','1','0','0','0'],['1','1','0','0','0'],['0','0','1','0','0'],['0','0','0','1','1']]", expected: "3", description: "Três ilhas" },
+      {
+        input:
+          "[['1','1','1','1','0'],['1','1','0','1','0'],['1','1','0','0','0'],['0','0','0','0','0']]",
+        expected: "1",
+        description: "Uma ilha grande",
+      },
+      {
+        input:
+          "[['1','1','0','0','0'],['1','1','0','0','0'],['0','0','1','0','0'],['0','0','0','1','1']]",
+        expected: "3",
+        description: "Três ilhas",
+      },
       { input: "[['0','0','0']]", expected: "0", description: "Sem ilhas" },
       { input: "[['1']]", expected: "1", description: "Uma célula" },
-      { input: "[['1','0','1'],['0','1','0'],['1','0','1']]", expected: "5", description: "Tabuleiro xadrez" },
+      {
+        input: "[['1','0','1'],['0','1','0'],['1','0','1']]",
+        expected: "5",
+        description: "Tabuleiro xadrez",
+      },
     ],
     hint: "Para cada '1' não visitado, inicie DFS marcando as células como '0' (visitadas) e incremente o contador.",
     example: { input: "[['1','0'],['0','1']]", output: "2", explanation: "Dois grupos isolados" },
@@ -815,8 +893,7 @@ const intermediario_hard: PythonChallenge[] = [
       "Retorne a maior área possível.",
       "Use uma pilha para solução O(n).",
     ],
-    starterCode:
-      "def resolver(alturas):\n    # Maior retângulo no histograma\n    pass\n",
+    starterCode: "def resolver(alturas):\n    # Maior retângulo no histograma\n    pass\n",
     solution:
       "def resolver(alturas):\n    pilha = []\n    max_area = 0\n    alturas = alturas + [0]\n    for i, h in enumerate(alturas):\n        while pilha and alturas[pilha[-1]] > h:\n            altura = alturas[pilha.pop()]\n            largura = i if not pilha else i - pilha[-1] - 1\n            max_area = max(max_area, altura * largura)\n        pilha.append(i)\n    return max_area\n",
     testCases: [
@@ -827,7 +904,11 @@ const intermediario_hard: PythonChallenge[] = [
       { input: "[3,3,3,3]", expected: "12", description: "Iguais" },
     ],
     hint: "Mantenha uma pilha de índices. Ao encontrar uma altura menor, calcule a área com as alturas na pilha.",
-    example: { input: "[2,1,5,6,2,3]", output: "10", explanation: "Retângulo de altura 5 e largura 2 (índices 2-3)" },
+    example: {
+      input: "[2,1,5,6,2,3]",
+      output: "10",
+      explanation: "Retângulo de altura 5 e largura 2 (índices 2-3)",
+    },
   },
   {
     id: "py-int-hard-5",
@@ -842,13 +923,20 @@ const intermediario_hard: PythonChallenge[] = [
       "Retorne uma lista de listas com todas as permutações únicas.",
       "Ordene o resultado lexicograficamente.",
     ],
-    starterCode:
-      "def resolver(numeros):\n    # Retorne todas as permutações únicas\n    pass\n",
+    starterCode: "def resolver(numeros):\n    # Retorne todas as permutações únicas\n    pass\n",
     solution:
       "from itertools import permutations\ndef resolver(numeros):\n    return sorted(set(permutations(numeros)))\n",
     testCases: [
-      { input: "[1,1,2]", expected: "[(1, 1, 2), (1, 2, 1), (2, 1, 1)]", description: "Com duplicata" },
-      { input: "[1,2,3]", expected: "[(1, 2, 3), (1, 3, 2), (2, 1, 3), (2, 3, 1), (3, 1, 2), (3, 2, 1)]", description: "Sem duplicatas" },
+      {
+        input: "[1,1,2]",
+        expected: "[(1, 1, 2), (1, 2, 1), (2, 1, 1)]",
+        description: "Com duplicata",
+      },
+      {
+        input: "[1,2,3]",
+        expected: "[(1, 2, 3), (1, 3, 2), (2, 1, 3), (2, 3, 1), (3, 1, 2), (3, 2, 1)]",
+        description: "Sem duplicatas",
+      },
       { input: "[1]", expected: "[(1,)]", description: "Um elemento" },
       { input: "[1,1,1]", expected: "[(1, 1, 1)]", description: "Todos iguais" },
       { input: "[2,1]", expected: "[(1, 2), (2, 1)]", description: "Dois elementos" },
@@ -887,7 +975,11 @@ const avancado_easy: PythonChallenge[] = [
       { input: "'test'", expected: "True", description: "Decorator funciona" },
     ],
     hint: "Um decorator é uma função que recebe uma função e retorna uma função. Use `functools.wraps(func)` no wrapper.",
-    example: { input: "None", output: "True", explanation: "O decorator deve preservar o valor de retorno" },
+    example: {
+      input: "None",
+      output: "True",
+      explanation: "O decorator deve preservar o valor de retorno",
+    },
   },
   {
     id: "py-av-easy-2",
@@ -909,7 +1001,11 @@ const avancado_easy: PythonChallenge[] = [
     testCases: [
       { input: "5", expected: "[2, 3, 5, 7, 11]", description: "5 primeiros primos" },
       { input: "1", expected: "[2]", description: "Primeiro primo" },
-      { input: "10", expected: "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]", description: "10 primeiros" },
+      {
+        input: "10",
+        expected: "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]",
+        description: "10 primeiros",
+      },
       { input: "0", expected: "[]", description: "Nenhum" },
       { input: "3", expected: "[2, 3, 5]", description: "Três primeiros" },
     ],
@@ -942,7 +1038,11 @@ const avancado_easy: PythonChallenge[] = [
       { input: "[]", expected: "True", description: "Context manager funciona" },
     ],
     hint: "`__enter__` deve retornar `self` e registrar o início. `__exit__` calcula o elapsed.",
-    example: { input: "None", output: "True", explanation: "O tempo decorrido deve ser um número não negativo" },
+    example: {
+      input: "None",
+      output: "True",
+      explanation: "O tempo decorrido deve ser um número não negativo",
+    },
   },
   {
     id: "py-av-easy-4",
@@ -996,7 +1096,11 @@ const avancado_easy: PythonChallenge[] = [
       { input: "1, 4, 1", expected: "[1, 2, 3]", description: "1 a 3" },
     ],
     hint: "Levante `StopIteration` quando o valor atual ultrapassar o fim (considerando a direção do step).",
-    example: { input: "0, 5, 2", output: "[0, 2, 4]", explanation: "Pasos de 2 de 0 até 5 (exclusive)" },
+    example: {
+      input: "0, 5, 2",
+      output: "[0, 2, 4]",
+      explanation: "Pasos de 2 de 0 até 5 (exclusive)",
+    },
   },
 ];
 
@@ -1049,14 +1153,34 @@ const avancado_medium: PythonChallenge[] = [
     solution:
       "from collections import deque\n\ndef resolver(grafo, inicio, fim):\n    if inicio == fim: return 0\n    visitados = {inicio}\n    fila = deque([(inicio, 0)])\n    while fila:\n        no, dist = fila.popleft()\n        for vizinho in grafo.get(no, []):\n            if vizinho == fim: return dist + 1\n            if vizinho not in visitados:\n                visitados.add(vizinho)\n                fila.append((vizinho, dist + 1))\n    return -1\n",
     testCases: [
-      { input: "{'A':['B','C'],'B':['A','D'],'C':['A'],'D':['B']}, 'A', 'D'", expected: "2", description: "A→B→D" },
-      { input: "{'A':['B'],'B':['A'],'C':[]}, 'A', 'C'", expected: "-1", description: "Sem caminho" },
+      {
+        input: "{'A':['B','C'],'B':['A','D'],'C':['A'],'D':['B']}, 'A', 'D'",
+        expected: "2",
+        description: "A→B→D",
+      },
+      {
+        input: "{'A':['B'],'B':['A'],'C':[]}, 'A', 'C'",
+        expected: "-1",
+        description: "Sem caminho",
+      },
       { input: "{'A':['B']}, 'A', 'A'", expected: "0", description: "Mesmo nó" },
-      { input: "{'A':['B','C'],'B':['D'],'C':['D'],'D':[]}, 'A', 'D'", expected: "2", description: "Dois caminhos" },
-      { input: "{'A':['B'],'B':['C'],'C':['D'],'D':[]}, 'A', 'D'", expected: "3", description: "Caminho longo" },
+      {
+        input: "{'A':['B','C'],'B':['D'],'C':['D'],'D':[]}, 'A', 'D'",
+        expected: "2",
+        description: "Dois caminhos",
+      },
+      {
+        input: "{'A':['B'],'B':['C'],'C':['D'],'D':[]}, 'A', 'D'",
+        expected: "3",
+        description: "Caminho longo",
+      },
     ],
     hint: "BFS garante o menor caminho em grafos não ponderados. Use `deque` para eficiência.",
-    example: { input: "{'A':['B'],'B':['C']}, 'A', 'C'", output: "2", explanation: "A→B→C = 2 arestas" },
+    example: {
+      input: "{'A':['B'],'B':['C']}, 'A', 'C'",
+      output: "2",
+      explanation: "A→B→C = 2 arestas",
+    },
   },
   {
     id: "py-av-med-3",
@@ -1076,14 +1200,30 @@ const avancado_medium: PythonChallenge[] = [
     solution:
       "import re\n\ndef resolver(texto):\n    padrao = r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}'\n    return sorted(set(re.findall(padrao, texto)))\n",
     testCases: [
-      { input: "'Contato: joao@email.com e maria@teste.org'", expected: "['joao@email.com', 'maria@teste.org']", description: "Dois e-mails" },
+      {
+        input: "'Contato: joao@email.com e maria@teste.org'",
+        expected: "['joao@email.com', 'maria@teste.org']",
+        description: "Dois e-mails",
+      },
       { input: "'Nenhum e-mail aqui.'", expected: "[]", description: "Sem e-mails" },
       { input: "'a@b.com a@b.com'", expected: "['a@b.com']", description: "Sem duplicatas" },
-      { input: "'dev.test+tag@sub.dominio.com.br'", expected: "['dev.test+tag@sub.dominio.com.br']", description: "E-mail complexo" },
-      { input: "'admin@geo.io e suporte@geo.io'", expected: "['admin@geo.io', 'suporte@geo.io']", description: "Ordenado" },
+      {
+        input: "'dev.test+tag@sub.dominio.com.br'",
+        expected: "['dev.test+tag@sub.dominio.com.br']",
+        description: "E-mail complexo",
+      },
+      {
+        input: "'admin@geo.io e suporte@geo.io'",
+        expected: "['admin@geo.io', 'suporte@geo.io']",
+        description: "Ordenado",
+      },
     ],
     hint: "Use `re.findall(r'[\\w.+%-]+@[\\w.-]+\\.[a-z]{2,}', texto)` como base.",
-    example: { input: "'hello@world.com'", output: "['hello@world.com']", explanation: "E-mail extraído" },
+    example: {
+      input: "'hello@world.com'",
+      output: "['hello@world.com']",
+      explanation: "E-mail extraído",
+    },
   },
   {
     id: "py-av-med-4",
@@ -1103,14 +1243,30 @@ const avancado_medium: PythonChallenge[] = [
     solution:
       "from collections import deque, defaultdict\n\ndef resolver(nos, arestas):\n    entrada = {n: 0 for n in nos}\n    adjacencia = defaultdict(list)\n    for u, v in arestas:\n        adjacencia[u].append(v)\n        entrada[v] += 1\n    fila = deque(n for n in nos if entrada[n] == 0)\n    resultado = []\n    while fila:\n        no = fila.popleft()\n        resultado.append(no)\n        for vizinho in adjacencia[no]:\n            entrada[vizinho] -= 1\n            if entrada[vizinho] == 0:\n                fila.append(vizinho)\n    return resultado if len(resultado) == len(nos) else []\n",
     testCases: [
-      { input: "['A','B','C','D'], [('A','B'),('B','C'),('A','C'),('C','D')]", expected: "['A', 'B', 'C', 'D']", description: "DAG simples" },
+      {
+        input: "['A','B','C','D'], [('A','B'),('B','C'),('A','C'),('C','D')]",
+        expected: "['A', 'B', 'C', 'D']",
+        description: "DAG simples",
+      },
       { input: "['A','B'], [('A','B')]", expected: "['A', 'B']", description: "Uma aresta" },
-      { input: "['A','B','C'], [('A','B'),('B','C'),('C','A')]", expected: "[]", description: "Ciclo" },
+      {
+        input: "['A','B','C'], [('A','B'),('B','C'),('C','A')]",
+        expected: "[]",
+        description: "Ciclo",
+      },
       { input: "['A'], []", expected: "['A']", description: "Nó isolado" },
-      { input: "['A','B','C'], [('A','C'),('B','C')]", expected: "['A', 'B', 'C']", description: "Dois predecessores" },
+      {
+        input: "['A','B','C'], [('A','C'),('B','C')]",
+        expected: "['A', 'B', 'C']",
+        description: "Dois predecessores",
+      },
     ],
     hint: "O algoritmo de Kahn processa nós com grau de entrada 0. Se sobrar nós, há um ciclo.",
-    example: { input: "['A','B','C'], [('A','B'),('B','C')]", output: "['A', 'B', 'C']", explanation: "A precede B, que precede C" },
+    example: {
+      input: "['A','B','C'], [('A','B'),('B','C')]",
+      output: "['A', 'B', 'C']",
+      explanation: "A precede B, que precede C",
+    },
   },
   {
     id: "py-av-med-5",
@@ -1125,8 +1281,7 @@ const avancado_medium: PythonChallenge[] = [
       "Retorne o comprimento da LCS.",
       "Uma subsequência não precisa ser contígua.",
     ],
-    starterCode:
-      "def resolver(s1, s2):\n    # LCS com programação dinâmica\n    pass\n",
+    starterCode: "def resolver(s1, s2):\n    # LCS com programação dinâmica\n    pass\n",
     solution:
       "def resolver(s1, s2):\n    m, n = len(s1), len(s2)\n    dp = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            if s1[i-1] == s2[j-1]:\n                dp[i][j] = dp[i-1][j-1] + 1\n            else:\n                dp[i][j] = max(dp[i-1][j], dp[i][j-1])\n    return dp[m][n]\n",
     testCases: [
@@ -1137,7 +1292,11 @@ const avancado_medium: PythonChallenge[] = [
       { input: "'', 'abc'", expected: "0", description: "Um vazio" },
     ],
     hint: "Use tabela DP. Se s1[i]==s2[j], `dp[i][j] = dp[i-1][j-1] + 1`, senão `max(dp[i-1][j], dp[i][j-1])`.",
-    example: { input: "'ABCD', 'ACBD'", output: "3", explanation: "LCS = 'ABD' ou 'ACD' = comprimento 3" },
+    example: {
+      input: "'ABCD', 'ACBD'",
+      output: "3",
+      explanation: "LCS = 'ABD' ou 'ACD' = comprimento 3",
+    },
   },
 ];
 
@@ -1163,14 +1322,34 @@ const avancado_hard: PythonChallenge[] = [
     solution:
       "from collections import OrderedDict\n\ndef resolver(operacoes):\n    cache = None\n    resultados = []\n    class LRUCache:\n        def __init__(self, cap):\n            self.cap = cap\n            self.cache = OrderedDict()\n        def get(self, chave):\n            if chave not in self.cache: return -1\n            self.cache.move_to_end(chave)\n            return self.cache[chave]\n        def put(self, chave, valor):\n            if chave in self.cache:\n                self.cache.move_to_end(chave)\n            self.cache[chave] = valor\n            if len(self.cache) > self.cap:\n                self.cache.popitem(last=False)\n    for op in operacoes:\n        if op[0] == 'init': cache = LRUCache(op[1])\n        elif op[0] == 'get': resultados.append(cache.get(op[1]))\n        elif op[0] == 'put': cache.put(op[1], op[2])\n    return resultados\n",
     testCases: [
-      { input: "[('init',2),('put',1,1),('put',2,2),('get',1),('put',3,3),('get',2),('get',3)]", expected: "[1, -1, 3]", description: "Clássico LRU" },
-      { input: "[('init',1),('put',1,1),('put',2,2),('get',1),('get',2)]", expected: "[-1, 2]", description: "Capacidade 1" },
+      {
+        input: "[('init',2),('put',1,1),('put',2,2),('get',1),('put',3,3),('get',2),('get',3)]",
+        expected: "[1, -1, 3]",
+        description: "Clássico LRU",
+      },
+      {
+        input: "[('init',1),('put',1,1),('put',2,2),('get',1),('get',2)]",
+        expected: "[-1, 2]",
+        description: "Capacidade 1",
+      },
       { input: "[('init',2),('get',1)]", expected: "[-1]", description: "Cache vazia" },
-      { input: "[('init',2),('put',1,10),('get',1)]", expected: "[10]", description: "Get simples" },
-      { input: "[('init',2),('put',1,1),('put',1,2),('get',1)]", expected: "[2]", description: "Atualizar valor" },
+      {
+        input: "[('init',2),('put',1,10),('get',1)]",
+        expected: "[10]",
+        description: "Get simples",
+      },
+      {
+        input: "[('init',2),('put',1,1),('put',1,2),('get',1)]",
+        expected: "[2]",
+        description: "Atualizar valor",
+      },
     ],
     hint: "Use `OrderedDict`. `move_to_end` marca como recentemente usado. `popitem(last=False)` remove o mais antigo.",
-    example: { input: "[('init',2),('put',1,1),('get',1)]", output: "[1]", explanation: "Insere 1, busca 1 = 1" },
+    example: {
+      input: "[('init',2),('put',1,1),('get',1)]",
+      output: "[1]",
+      explanation: "Insere 1, busca 1 = 1",
+    },
   },
   {
     id: "py-av-hard-2",
@@ -1185,8 +1364,7 @@ const avancado_hard: PythonChallenge[] = [
       "Operadores: +, -, *, /",
       "A divisão deve ser truncada para zero (inteiro). Retorne o resultado inteiro.",
     ],
-    starterCode:
-      "def resolver(expressao):\n    # Avalie a expressão RPN\n    pass\n",
+    starterCode: "def resolver(expressao):\n    # Avalie a expressão RPN\n    pass\n",
     solution:
       "def resolver(expressao):\n    tokens = expressao.split()\n    pilha = []\n    ops = {'+': lambda a,b: a+b, '-': lambda a,b: a-b,\n           '*': lambda a,b: a*b, '/': lambda a,b: int(a/b)}\n    for t in tokens:\n        if t in ops:\n            b, a = pilha.pop(), pilha.pop()\n            pilha.append(ops[t](a, b))\n        else:\n            pilha.append(int(t))\n    return pilha[0]\n",
     testCases: [
@@ -1212,8 +1390,7 @@ const avancado_hard: PythonChallenge[] = [
       "Retorne o número mínimo de operações para transformar s1 em s2.",
       "Use programação dinâmica.",
     ],
-    starterCode:
-      "def resolver(s1, s2):\n    # Distância de Levenshtein\n    pass\n",
+    starterCode: "def resolver(s1, s2):\n    # Distância de Levenshtein\n    pass\n",
     solution:
       "def resolver(s1, s2):\n    m, n = len(s1), len(s2)\n    dp = list(range(n + 1))\n    for i in range(1, m + 1):\n        prev = dp[0]\n        dp[0] = i\n        for j in range(1, n + 1):\n            temp = dp[j]\n            if s1[i-1] == s2[j-1]:\n                dp[j] = prev\n            else:\n                dp[j] = 1 + min(prev, dp[j], dp[j-1])\n            prev = temp\n    return dp[n]\n",
     testCases: [
@@ -1236,22 +1413,37 @@ const avancado_hard: PythonChallenge[] = [
       "Implemente um parser que converta uma string JSON simples (apenas objetos, arrays, strings e números) em estrutura Python.",
     requirements: [
       "A função recebe uma string `json_str`.",
-      "Suporte: objetos `{}`, arrays `[]`, strings `\"\"`, inteiros, booleanos e null.",
+      'Suporte: objetos `{}`, arrays `[]`, strings `""`, inteiros, booleanos e null.',
       "Retorne a estrutura Python equivalente.",
     ],
     starterCode:
       "import json\n\ndef resolver(json_str):\n    # Parse o JSON — pode usar json.loads para este desafio\n    # Mas valide que entende a estrutura retornada\n    pass\n",
-    solution:
-      "import json\n\ndef resolver(json_str):\n    return json.loads(json_str)\n",
+    solution: "import json\n\ndef resolver(json_str):\n    return json.loads(json_str)\n",
     testCases: [
-      { input: "'{\"nome\": \"Alice\", \"idade\": 30}'", expected: "{'nome': 'Alice', 'idade': 30}", description: "Objeto simples" },
+      {
+        input: '\'{"nome": "Alice", "idade": 30}\'',
+        expected: "{'nome': 'Alice', 'idade': 30}",
+        description: "Objeto simples",
+      },
       { input: "'[1, 2, 3]'", expected: "[1, 2, 3]", description: "Array" },
-      { input: "'{\"ativo\": true, \"saldo\": null}'", expected: "{'ativo': True, 'saldo': None}", description: "Bool e null" },
-      { input: "'{\"itens\": [1, 2, 3]}'", expected: "{'itens': [1, 2, 3]}", description: "Aninhado" },
+      {
+        input: '\'{"ativo": true, "saldo": null}\'',
+        expected: "{'ativo': True, 'saldo': None}",
+        description: "Bool e null",
+      },
+      {
+        input: "'{\"itens\": [1, 2, 3]}'",
+        expected: "{'itens': [1, 2, 3]}",
+        description: "Aninhado",
+      },
       { input: "'42'", expected: "42", description: "Número simples" },
     ],
     hint: "Use `json.loads()` do módulo padrão do Python para fazer o parse.",
-    example: { input: "'{\"x\": 1}'", output: "{'x': 1}", explanation: "JSON objeto → dict Python" },
+    example: {
+      input: "'{\"x\": 1}'",
+      output: "{'x': 1}",
+      explanation: "JSON objeto → dict Python",
+    },
   },
   {
     id: "py-av-hard-5",
@@ -1272,14 +1464,30 @@ const avancado_hard: PythonChallenge[] = [
     solution:
       "import heapq\n\ndef resolver(grafo, inicio):\n    dist = {no: float('inf') for no in grafo}\n    dist[inicio] = 0\n    heap = [(0, inicio)]\n    while heap:\n        d, no = heapq.heappop(heap)\n        if d > dist[no]: continue\n        for vizinho, peso in grafo.get(no, {}).items():\n            nova_dist = d + peso\n            if nova_dist < dist[vizinho]:\n                dist[vizinho] = nova_dist\n                heapq.heappush(heap, (nova_dist, vizinho))\n    return dist\n",
     testCases: [
-      { input: "{'A':{'B':1,'C':4},'B':{'C':2,'D':5},'C':{'D':1},'D':{}}, 'A'", expected: "{'A': 0, 'B': 1, 'C': 3, 'D': 4}", description: "Grafo com 4 nós" },
+      {
+        input: "{'A':{'B':1,'C':4},'B':{'C':2,'D':5},'C':{'D':1},'D':{}}, 'A'",
+        expected: "{'A': 0, 'B': 1, 'C': 3, 'D': 4}",
+        description: "Grafo com 4 nós",
+      },
       { input: "{'A':{'B':1},'B':{}}, 'A'", expected: "{'A': 0, 'B': 1}", description: "Simples" },
-      { input: "{'A':{},'B':{}}, 'A'", expected: "{'A': 0, 'B': inf}", description: "Nó inacessível" },
-      { input: "{'A':{'B':10,'C':3},'C':{'B':4},'B':{}}, 'A'", expected: "{'A': 0, 'B': 7, 'C': 3}", description: "Caminho indireto melhor" },
+      {
+        input: "{'A':{},'B':{}}, 'A'",
+        expected: "{'A': 0, 'B': inf}",
+        description: "Nó inacessível",
+      },
+      {
+        input: "{'A':{'B':10,'C':3},'C':{'B':4},'B':{}}, 'A'",
+        expected: "{'A': 0, 'B': 7, 'C': 3}",
+        description: "Caminho indireto melhor",
+      },
       { input: "{'A':{'A':0}}, 'A'", expected: "{'A': 0}", description: "Auto-loop" },
     ],
     hint: "Use `heapq` como fila de prioridade. Processe nós em ordem crescente de distância.",
-    example: { input: "{'A':{'B':1},'B':{'C':2},'C':{}}, 'A'", output: "{'A': 0, 'B': 1, 'C': 3}", explanation: "A→B=1, A→B→C=3" },
+    example: {
+      input: "{'A':{'B':1},'B':{'C':2},'C':{}}, 'A'",
+      output: "{'A': 0, 'B': 1, 'C': 3}",
+      explanation: "A→B=1, A→B→C=3",
+    },
   },
 ];
 
@@ -1299,9 +1507,9 @@ export const ALL_PYTHON_CHALLENGES: PythonChallenge[] = [
 ];
 
 export function getPythonPhases(level: Level, difficulty: Difficulty): PythonChallenge[] {
-  return ALL_PYTHON_CHALLENGES.filter(
-    (c) => c.level === level && c.difficulty === difficulty,
-  ).sort((a, b) => a.phase - b.phase);
+  return ALL_PYTHON_CHALLENGES.filter((c) => c.level === level && c.difficulty === difficulty).sort(
+    (a, b) => a.phase - b.phase,
+  );
 }
 
 export function getPythonChallenge(id: string): PythonChallenge | undefined {
