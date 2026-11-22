@@ -10,11 +10,31 @@ import { createApiRouter } from "./routes/api.routes.js";
 import { createServices, type Services } from "./services/container.js";
 export function createApp(services: Services = createServices()) {
   const app = express();
+  const allowedOrigins = new Set(
+    (env.CORS_ORIGIN ?? "http://localhost:8080,http://localhost:5173")
+      .split(",")
+      .map((origin) => origin.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
+  );
+
   app.disable("x-powered-by");
   app.use(helmet());
   app.use(
     cors({
-      origin: true,
+      origin(origin, callback) {
+        // Requests without an Origin header (health checks, curl and server-to-server calls)
+        // are not browser CORS requests and can proceed normally.
+        const normalizedOrigin = origin?.replace(/\/+$/, "");
+        if (
+          !normalizedOrigin ||
+          allowedOrigins.has("*") ||
+          allowedOrigins.has(normalizedOrigin)
+        ) {
+          callback(null, true);
+          return;
+        }
+        callback(new Error("Origin não permitida por CORS."));
+      },
       methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       credentials: true,
     }),
