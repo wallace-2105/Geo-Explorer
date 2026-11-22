@@ -170,10 +170,7 @@ function buildResult(results: TestResult[]): PythonEvaluationResult {
 }
 
 /** Fallback heuristic when Python is not available on the server */
-function buildFallbackResult(
-  testCases: TestCase[],
-  code: string,
-): PythonEvaluationResult {
+function buildFallbackResult(testCases: TestCase[], code: string): PythonEvaluationResult {
   const hasLogic = code.trim().length > 60 && !code.includes("    pass");
   const score = hasLogic ? 80 : 20;
   const status = hasLogic ? "passed" : "failed";
@@ -182,8 +179,7 @@ function buildFallbackResult(
     description: tc.description,
     input: tc.input,
     expected: tc.expected,
-    received:
-      "(Python não disponível no servidor — avaliação heurística)",
+    received: "(Python não disponível no servidor — avaliação heurística)",
   }));
 
   return {
