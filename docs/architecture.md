@@ -9,7 +9,7 @@ Express routes (backend/src/routes/api.routes.ts)
     ↓
 Services (regras de negócio)
     ↓
-Repositories (memória hoje; banco amanhã)
+Prisma + PostgreSQL (progresso, histórico, certificados e perfil)
 ```
 
 O frontend não foi refeito. Seus services já encapsulavam HTTP e recebem os mesmos contratos de resposta definidos pela API: sucesso em `{ data }` e erro em `{ error }`.
@@ -38,15 +38,15 @@ O provider real usa uma chamada HTTP compatível com Chat Completions. A aplica�
 
 ## Estado e evolução
 
-Os repositories em memória são adequados para a demonstração e testes determinísticos. O service recebe interfaces/repositories, portanto uma implementação PostgreSQL, Prisma ou Redis pode substituir a atual sem mudar controllers, MCP ou CLI.
+O catálogo de trilhas é versionado no código; o estado por usuário é carregado e persistido via Prisma/PostgreSQL. Os doubles em memória existem somente no ambiente de teste para manter a suíte determinística.
 
 ## Portas de desenvolvimento
 
-| Serviço | URL |
-|---------|-----|
-| Frontend (Vite) | http://localhost:8080 |
-| Backend (Express) | http://localhost:3334 |
-| Swagger | http://localhost:3334/api/docs |
+| Serviço           | URL                            |
+| ----------------- | ------------------------------ |
+| Frontend (Vite)   | http://localhost:8080          |
+| Backend (Express) | http://localhost:3334          |
+| Swagger           | http://localhost:3334/api/docs |
 
 > A porta 3334 foi escolhida porque o Autodesk AM Service ocupa 127.0.0.1:3333 neste ambiente Windows. O padrão pode ser alterado via variável `PORT` no `.env`.
 
@@ -60,14 +60,14 @@ Os repositories em memória são adequados para a demonstração e testes determ
 
 ## Status validado (2026-08-10)
 
-| Check | Resultado |
-|-------|-----------|
-| `typecheck` (frontend + backend) | ✅ Sem erros |
-| `test` (7 testes Vitest) | ✅ Todos passam |
-| `lint` | ✅ 0 erros, 6 warnings inofensivos em UI Radix |
-| `build` (frontend + nitro) | ✅ Sucesso |
-| `build:api` (tsc backend) | ✅ Sucesso |
-| CLI (trail, challenge, certificate) | ✅ Todos funcionando |
-| REST API (todos endpoints) | ✅ Validados manualmente |
-| MCP Server | ✅ Responde ao handshake MCP 2024-11-05 |
-| Integração frontend ↔ backend | ✅ VITE_USE_MOCKS=false funcional |
+| Check                               | Resultado                                      |
+| ----------------------------------- | ---------------------------------------------- |
+| `typecheck` (frontend + backend)    | ✅ Sem erros                                   |
+| `test` (7 testes Vitest)            | ✅ Todos passam                                |
+| `lint`                              | ✅ 0 erros, 6 warnings inofensivos em UI Radix |
+| `build` (frontend + nitro)          | ✅ Sucesso                                     |
+| `build:api` (tsc backend)           | ✅ Sucesso                                     |
+| CLI (trail, challenge, certificate) | ✅ Todos funcionando                           |
+| REST API (todos endpoints)          | ✅ Validados manualmente                       |
+| MCP Server                          | ✅ Responde ao handshake MCP 2024-11-05        |
+| Integração frontend ↔ backend       | ✅ VITE_USE_MOCKS=false funcional              |
