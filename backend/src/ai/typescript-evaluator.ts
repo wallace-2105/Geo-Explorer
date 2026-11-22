@@ -44,7 +44,7 @@ async function runTypescriptTest(
 ): Promise<{ output: string; error: string }> {
   // Typescript tests: We append the test execution at the end of the user's TS code.
   // We use ts-ignore or disable some lints if necessary, but ideally the user code itself should be strict.
-  
+
   const harness = `
 ${userCode}
 
@@ -146,7 +146,7 @@ function normalise(s: string): string {
     .replace(/ \]/g, "]")
     .replace(/\{ /g, "{")
     .replace(/ \}/g, "}")
-    .replace(/"/g, "'") 
+    .replace(/"/g, "'")
     .trim();
 }
 
@@ -161,29 +161,29 @@ export async function evaluateTypescriptSolution(
   }
 
   const results: TestResult[] = [];
-  
+
   // We can do a single compile step for performance, but evaluating one by one guarantees isolated env.
   // Since tsc is slow, let's try to just run it one by one for now (or fail early on compile).
-  
+
   for (let i = 0; i < challenge.testCases.length; i++) {
     const tc = challenge.testCases[i]!;
     const { output, error } = await runTypescriptTest(userCode, tc, tscCmd);
 
     // If it's a compilation error, it applies to all tests, so we can fail everything.
     if (error && error.includes("Compilation Error")) {
-        // Return 1 failed test that signifies compile error
-        results.push({
-            passed: false,
-            description: "Verificação de Tipos (Typechecking)",
-            input: tc.input,
-            expected: tc.expected,
-            received: "",
-            error: error.substring(0, 500)
-        });
-        // We can short circuit because compile error means no code will run
-        break; 
+      // Return 1 failed test that signifies compile error
+      results.push({
+        passed: false,
+        description: "Verificação de Tipos (Typechecking)",
+        input: tc.input,
+        expected: tc.expected,
+        received: "",
+        error: error.substring(0, 500),
+      });
+      // We can short circuit because compile error means no code will run
+      break;
     }
-    
+
     if (error) {
       results.push({
         passed: false,
@@ -217,8 +217,13 @@ function buildResult(results: TestResult[], expectedTotal: number): TypescriptEv
   const status = score >= 70 ? "passed" : "failed";
 
   let feedback: string;
-  if (results.length === 1 && !results[0]!.passed && results[0]!.error?.includes("Compilation Error")) {
-      feedback = "Erro de compilação! Seu código não passou na checagem estrita de tipos do TypeScript.";
+  if (
+    results.length === 1 &&
+    !results[0]!.passed &&
+    results[0]!.error?.includes("Compilation Error")
+  ) {
+    feedback =
+      "Erro de compilação! Seu código não passou na checagem estrita de tipos do TypeScript.";
   } else if (score === 100) {
     feedback = `Parabéns! Todos os ${totalTests} casos de teste passaram. Solução tipada perfeitamente!`;
   } else if (score >= 70) {
@@ -232,10 +237,7 @@ function buildResult(results: TestResult[], expectedTotal: number): TypescriptEv
   return { passedTests, totalTests, score, status, results, feedback };
 }
 
-function buildFallbackResult(
-  testCases: TestCase[],
-  code: string,
-): TypescriptEvaluationResult {
+function buildFallbackResult(testCases: TestCase[], code: string): TypescriptEvaluationResult {
   const hasLogic = code.trim().length > 50 && !code.includes("  // Escreva seu código");
   const score = hasLogic ? 80 : 20;
   const status = hasLogic ? "passed" : "failed";
@@ -244,8 +246,7 @@ function buildFallbackResult(
     description: tc.description,
     input: tc.input,
     expected: tc.expected,
-    received:
-      "(TS não disponível no servidor — avaliação heurística)",
+    received: "(TS não disponível no servidor — avaliação heurística)",
   }));
 
   return {
