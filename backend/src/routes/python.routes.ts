@@ -21,7 +21,11 @@ export function createPythonRouter(): Router {
       const phases = getPythonPhases(query.level, query.difficulty);
 
       if (phases.length === 0) {
-        throw new AppError("PHASES_NOT_FOUND", "Nenhuma fase encontrada para esta combinação.", 404);
+        throw new AppError(
+          "PHASES_NOT_FOUND",
+          "Nenhuma fase encontrada para esta combinação.",
+          404,
+        );
       }
 
       // Return phases without solution (don't expose answers)
@@ -54,9 +58,7 @@ export function createPythonRouter(): Router {
   router.post("/phases/:id/submit", async (req, res, next) => {
     try {
       const { id } = z.object({ id: z.string().min(1) }).parse(req.params);
-      const { code } = z
-        .object({ code: z.string().min(1).max(50_000) })
-        .parse(req.body);
+      const { code } = z.object({ code: z.string().min(1).max(50_000) }).parse(req.body);
 
       const challenge = getPythonChallenge(id);
       if (!challenge) {
