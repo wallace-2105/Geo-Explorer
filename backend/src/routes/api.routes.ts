@@ -16,41 +16,75 @@ import { requireAuth, type AuthenticatedRequest } from "../middlewares/auth.js";
 
 export function createApiRouter(services: Services) {
   const router = Router();
+  const ensureUser = (request: AuthenticatedRequest) =>
+    services.users.get(request.user!.id, request.user);
+
   router.get("/health", (_request, response) => response.json({ data: { status: "ok" } }));
 
   // Register JS Router
   router.use("/javascript", javascriptRouter);
   router.use("/typescript", typescriptRouter);
-  router.get("/trails", async (request, response) =>
-    response.json({ data: await services.trails.list(trailQuerySchema.parse(request.query)) }),
+  router.get("/trails", requireAuth, async (request: AuthenticatedRequest, response) =>
+    response.json({
+      data: await services.trails.list(trailQuerySchema.parse(request.query), request.user!.id),
+    }),
   );
-  router.get("/trails/:id", async (request, response) =>
-    response.json({ data: await services.trails.get(idSchema.parse(request.params).id) }),
+  router.get("/trails/:id", requireAuth, async (request: AuthenticatedRequest, response) =>
+    response.json({
+      data: await services.trails.get(idSchema.parse(request.params).id, request.user!.id),
+    }),
   );
-  router.post("/trails/:id/enroll", requireAuth, async (request: AuthenticatedRequest, response) =>
-    response.json({ data: await services.trails.enroll(idSchema.parse(request.params).id, request.user!.id) }),
+  router.post(
+    "/trails/:id/enroll",
+    requireAuth,
+    async (request: AuthenticatedRequest, response) => {
+      await ensureUser(request);
+      response.json({
+        data: await services.trails.enroll(idSchema.parse(request.params).id, request.user!.id),
+      });
+    },
   );
-  router.post("/challenges/generate", requireAuth, async (request: AuthenticatedRequest, response) =>
-    response
-      .status(201)
-      .json({ data: await services.challenges.generate({ ...challengeInputSchema.parse(request.body), userId: request.user!.id }) }),
+  router.post(
+    "/challenges/generate",
+    requireAuth,
+    async (request: AuthenticatedRequest, response) => {
+      await ensureUser(request);
+      response.status(201).json({
+        data: await services.challenges.generate({
+          ...challengeInputSchema.parse(request.body),
+          userId: request.user!.id,
+        }),
+      });
+    },
   );
   router.get("/challenges/history", requireAuth, async (request: AuthenticatedRequest, response) =>
     response.json({ data: await services.challenges.history(request.user!.id) }),
   );
   router.get("/challenges/:id", requireAuth, async (request: AuthenticatedRequest, response) =>
-    response.json({ data: await services.challenges.get(idSchema.parse(request.params).id, request.user!.id) }),
+    response.json({
+      data: await services.challenges.get(idSchema.parse(request.params).id, request.user!.id),
+    }),
   );
-  router.post("/challenges/submissions", requireAuth, async (request: AuthenticatedRequest, response) =>
-    response
-      .status(201)
-      .json({ data: await services.challenges.submit({ ...submissionSchema.parse(request.body), userId: request.user!.id }) }),
+  router.post(
+    "/challenges/submissions",
+    requireAuth,
+    async (request: AuthenticatedRequest, response) => {
+      await ensureUser(request);
+      response.status(201).json({
+        data: await services.challenges.submit({
+          ...submissionSchema.parse(request.body),
+          userId: request.user!.id,
+        }),
+      });
+    },
   );
   router.get("/certificates", requireAuth, async (request: AuthenticatedRequest, response) =>
     response.json({ data: await services.certificates.list(request.user!.id) }),
   );
   router.get("/certificates/:id", requireAuth, async (request: AuthenticatedRequest, response) =>
-    response.json({ data: await services.certificates.get(idSchema.parse(request.params).id, request.user!.id) }),
+    response.json({
+      data: await services.certificates.get(idSchema.parse(request.params).id, request.user!.id),
+    }),
   );
   router.post("/certificates", requireAuth, async (request: AuthenticatedRequest, response) => {
     const input = certificateInputSchema.parse(request.body);
@@ -68,11 +102,15 @@ export function createApiRouter(services: Services) {
       data: await services.progress.list(request.user!.id),
     }),
   );
-  router.post("/progress", requireAuth, async (request: AuthenticatedRequest, response) =>
+  router.post("/progress", requireAuth, async (request: AuthenticatedRequest, response) => {
+    await ensureUser(request);
     response.json({
-      data: await services.progress.update({ ...progressInputSchema.parse(request.body), userId: request.user!.id }),
-    }),
-  );
+      data: await services.progress.update({
+        ...progressInputSchema.parse(request.body),
+        userId: request.user!.id,
+      }),
+    });
+  });
   router.get("/me", requireAuth, async (request: AuthenticatedRequest, response) =>
     response.json({ data: await services.users.get(request.user!.id, request.user) }),
   );
