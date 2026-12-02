@@ -18,6 +18,15 @@ export interface AuthenticatedRequest extends Request {
   };
 }
 
+const GUEST_USER = {
+  id: "00000000-0000-0000-0000-000000000001",
+  email: "visitante@geoexplorer.dev",
+  user_metadata: {
+    first_name: "Visitante",
+    last_name: "Geo-Explorer",
+  },
+};
+
 export function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
 
@@ -30,12 +39,14 @@ export function requireAuth(req: AuthenticatedRequest, res: Response, next: Next
   }
 
   if (!authHeader || !authHeader.startsWith("Bearer ")) {
-    return next(new AppError("UNAUTHORIZED", "Token de autenticação ausente ou inválido", 401));
+    req.user = { ...GUEST_USER };
+    return next();
   }
 
   const token = authHeader.split(" ")[1];
   if (!token) {
-    return next(new AppError("UNAUTHORIZED", "Formato de token inválido", 401));
+    req.user = { ...GUEST_USER };
+    return next();
   }
 
   try {
