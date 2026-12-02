@@ -42,9 +42,14 @@ export async function apiRequest<T>(
   let response: Response;
 
   try {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    
+    let token: string | undefined;
+    try {
+      const { data } = await supabase.auth.getSession();
+      token = data.session?.access_token;
+    } catch {
+      token = undefined;
+    }
+
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers: {
