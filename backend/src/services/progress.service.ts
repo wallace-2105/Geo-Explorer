@@ -4,14 +4,17 @@ import { prisma } from "../lib/prisma.js";
 import { env } from "../config/env.js";
 
 export class ProgressService {
-  private inMemoryProgress = new Map<string, {
-    userId: string;
-    trailId: string;
-    status: string;
-    progress: number;
-    completedModules: string[];
-    updatedAt: Date;
-  }>();
+  private inMemoryProgress = new Map<
+    string,
+    {
+      userId: string;
+      trailId: string;
+      status: string;
+      progress: number;
+      completedModules: string[];
+      updatedAt: Date;
+    }
+  >();
 
   constructor(private readonly trails: TrailService) {}
 
@@ -19,7 +22,7 @@ export class ProgressService {
     if (env.NODE_ENV !== "test") {
       try {
         const list = await prisma.trailProgress.findMany({ where: { userId } });
-        return list.map(p => ({
+        return list.map((p) => ({
           userId: p.userId,
           trailId: p.trailId,
           status: p.status,
@@ -27,12 +30,12 @@ export class ProgressService {
           completedModuleIds: (p.completedModules as string[]) || [],
           updatedAt: p.updatedAt.toISOString(),
         }));
-      } catch {
-        // fallback
+      } catch (err) {
+        if (env.NODE_ENV === "production") throw err;
       }
     }
-    const list = Array.from(this.inMemoryProgress.values()).filter(p => p.userId === userId);
-    return list.map(p => ({
+    const list = Array.from(this.inMemoryProgress.values()).filter((p) => p.userId === userId);
+    return list.map((p) => ({
       userId: p.userId,
       trailId: p.trailId,
       status: p.status,
@@ -49,27 +52,26 @@ export class ProgressService {
     action: "start" | "complete_module" | "complete_trail";
   }) {
     const trail = await this.trails.get(input.trailId);
-    
+
     let completedModuleIds: string[] = [];
     const cacheKey = `${input.userId}_${input.trailId}`;
 
     if (env.NODE_ENV !== "test") {
       try {
         const progressRecord = await prisma.trailProgress.findUnique({
-          where: { userId_trailId: { userId: input.userId, trailId: input.trailId } }
+          where: { userId_trailId: { userId: input.userId, trailId: input.trailId } },
         });
         if (progressRecord) {
           completedModuleIds = (progressRecord.completedModules as string[]) || [];
         } else {
           completedModuleIds = trail.modules.filter((m) => m.completed).map((m) => m.id);
         }
-      } catch {
+      } catch (err) {
+        if (env.NODE_ENV === "production") throw err;
         const mem = this.inMemoryProgress.get(cacheKey);
-        if (mem) {
-          completedModuleIds = mem.completedModules;
-        } else {
-          completedModuleIds = trail.modules.filter((m) => m.completed).map((m) => m.id);
-        }
+        completedModuleIds = mem
+          ? mem.completedModules
+          : trail.modules.filter((m) => m.completed).map((m) => m.id);
       }
     } else {
       const mem = this.inMemoryProgress.get(cacheKey);
@@ -96,7 +98,7 @@ export class ProgressService {
 
     if (env.NODE_ENV !== "test") {
       try {
-        const progressRecord = await prisma.trailProgress.upsert({
+        await prisma.trailProgress.upsert({
           where: { userId_trailId: { userId: input.userId, trailId: input.trailId } },
           update: {
             status,
@@ -109,17 +111,10 @@ export class ProgressService {
             status,
             progress: percent,
             completedModules: completedModuleIds,
-          }
+          },
         });
-        this.inMemoryProgress.set(cacheKey, {
-          userId: progressRecord.userId,
-          trailId: progressRecord.trailId,
-          status: progressRecord.status,
-          progress: progressRecord.progress,
-          completedModules: completedModuleIds,
-          updatedAt: progressRecord.updatedAt,
-        });
-      } catch {
+      } catch (err) {
+        if (env.NODE_ENV === "production") throw err;
         this.inMemoryProgress.set(cacheKey, {
           userId: input.userId,
           trailId: input.trailId,
@@ -139,19 +134,6 @@ export class ProgressService {
         updatedAt,
       });
     }
-
-    trail.progress = percent;
-    trail.status = status;
-    trail.modules = trail.modules.map((module) => ({
-      ...module,
-      completed: completedModuleIds.includes(module.id),
-      lessons: module.lessons.map((lesson) => ({
-        ...lesson,
-        completed: completedModuleIds.includes(module.id),
-      })),
-    }));
-
-    await this.trails.save(trail);
 
     return {
       userId: input.userId,
