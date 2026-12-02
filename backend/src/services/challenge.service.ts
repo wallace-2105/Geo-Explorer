@@ -12,7 +12,12 @@ export class ChallengeService {
 
   constructor(private readonly ai: AIProvider) {}
 
-  async generate(input: { technology: Technology; level: Level; difficulty: Difficulty; userId: string }) {
+  async generate(input: {
+    technology: Technology;
+    level: Level;
+    difficulty: Difficulty;
+    userId: string;
+  }) {
     const content = await this.ai.generateChallenge(input);
     const challenge = {
       ...content,
@@ -26,57 +31,38 @@ export class ChallengeService {
   async get(id: string, userId: string) {
     const challenge = this.challenges.get(id);
     if (!challenge) {
-      throw new AppError("CHALLENGE_NOT_FOUND", "Desafio não encontrado. Por favor gere um novo desafio.", 404);
+      throw new AppError(
+        "CHALLENGE_NOT_FOUND",
+        "Desafio não encontrado. Por favor gere um novo desafio.",
+        404,
+      );
     }
     return challenge;
   }
 
-  async submit(input: { challengeId: string; code: string; language?: string | undefined; userId: string }) {
+  async submit(input: {
+    challengeId: string;
+    code: string;
+    language?: string | undefined;
+    userId: string;
+  }) {
     const challenge = await this.get(input.challengeId, input.userId);
     const evaluation = await this.ai.evaluateSolution({
       challenge: challenge,
       code: input.code,
       language: input.language,
     });
-    
+
     const status = evaluation.score >= 70 ? "passed" : "failed";
 
     let submissionId = `sub-${randomUUID()}`;
     let solvedAt = new Date();
 
-    if (env.NODE_ENV !== "test") {
-      try {
-        const result = await prisma.challengeHistory.create({
-          data: {
-            userId: input.userId,
-            challengeId: input.challengeId,
-            challengeTitle: challenge.title ?? 'Untitled Challenge',
-            technology: challenge.technology,
-            level: challenge.level,
-            difficulty: challenge.difficulty,
-            status: status,
-          }
-        });
-        submissionId = result.id;
-        solvedAt = result.solvedAt;
-      } catch {
-        const userHistory = this.historyItems.get(input.userId) || [];
-        userHistory.unshift({
-          challengeId: input.challengeId,
-          challengeTitle: challenge.title ?? 'Untitled Challenge',
-          technology: challenge.technology,
-          level: challenge.level,
-          difficulty: challenge.difficulty,
-          status: status,
-          solvedAt: solvedAt.toISOString(),
-        });
-        this.historyItems.set(input.userId, userHistory);
-      }
-    } else {
+    if (env.NODE_ENV === "test") {
       const userHistory = this.historyItems.get(input.userId) || [];
       userHistory.unshift({
         challengeId: input.challengeId,
-        challengeTitle: challenge.title ?? 'Untitled Challenge',
+        challengeTitle: challenge.title ?? "Untitled Challenge",
         technology: challenge.technology,
         level: challenge.level,
         difficulty: challenge.difficulty,
@@ -84,6 +70,35 @@ export class ChallengeService {
         solvedAt: solvedAt.toISOString(),
       });
       this.historyItems.set(input.userId, userHistory);
+    } else {
+      try {
+        const result = await prisma.challengeHistory.create({
+          data: {
+            userId: input.userId,
+            challengeId: input.challengeId,
+            challengeTitle: challenge.title ?? "Untitled Challenge",
+            technology: challenge.technology,
+            level: challenge.level,
+            difficulty: challenge.difficulty,
+            status,
+          },
+        });
+        submissionId = result.id;
+        solvedAt = result.solvedAt;
+      } catch (err) {
+        if (env.NODE_ENV === "production") throw err;
+        const userHistory = this.historyItems.get(input.userId) || [];
+        userHistory.unshift({
+          challengeId: input.challengeId,
+          challengeTitle: challenge.title ?? "Untitled Challenge",
+          technology: challenge.technology,
+          level: challenge.level,
+          difficulty: challenge.difficulty,
+          status,
+          solvedAt: solvedAt.toISOString(),
+        });
+        this.historyItems.set(input.userId, userHistory);
+      }
     }
 
     return {
@@ -96,10 +111,11 @@ export class ChallengeService {
   }
 
   async history(userId: string) {
+    if (env.NODE_ENV === "test") return this.historyItems.get(userId) || [];
     try {
       const history = await prisma.challengeHistory.findMany({
         where: { userId },
-        orderBy: { solvedAt: 'desc' },
+        orderBy: { solvedAt: "desc" },
       });
       return history.map((item) => ({
         challengeId: item.challengeId,
@@ -110,7 +126,8 @@ export class ChallengeService {
         status: item.status,
         solvedAt: item.solvedAt.toISOString(),
       }));
-    } catch {
+    } catch (error) {
+      if (env.NODE_ENV === "production") throw error;
       return this.historyItems.get(userId) || [];
     }
   }
