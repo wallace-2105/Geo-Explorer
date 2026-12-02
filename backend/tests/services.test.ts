@@ -50,6 +50,8 @@ describe("Geo-Explorer services", () => {
       userName: "Dev",
       userId: "test-user",
     });
-    expect((await services.certificates.get(certificate.id, "test-user")).credentialId).toMatch(/^GEO-/);
+    expect((await services.certificates.get(certificate.id, "test-user")).credentialId).toMatch(
+      /^GEO-/,
+    );
   });
 });
