@@ -11,19 +11,20 @@ import { UserService } from "./user.service.js";
 
 export function createServices() {
   const trails = new TrailService(new InMemoryTrailRepository(seedTrails));
-  
+
   const ai =
     env.AI_PROVIDER === "openai-compatible" && env.AI_API_KEY
       ? new OpenAICompatibleProvider(env.AI_API_KEY, env.AI_MODEL, env.AI_BASE_URL)
       : new MockAIProvider();
-      
+
   const challenges = new ChallengeService(ai);
-  
+  const progress = new ProgressService(trails);
+
   return {
     trails,
     challenges,
-    progress: new ProgressService(trails),
-    certificates: new CertificateService(trails),
+    progress,
+    certificates: new CertificateService(trails, progress),
     users: new UserService(trails),
   };
 }
