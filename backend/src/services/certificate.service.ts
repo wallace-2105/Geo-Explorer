@@ -1,13 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { AppError } from "../errors/app-error.js";
 import { TrailService } from "./trail.service.js";
+import { ProgressService } from "./progress.service.js";
 import { prisma } from "../lib/prisma.js";
 import { env } from "../config/env.js";
 
 export class CertificateService {
   private inMemoryCerts = new Map<string, any>();
 
-  constructor(private readonly trails: TrailService) {}
+  constructor(
+    private readonly trails: TrailService,
+    private readonly progressService: ProgressService,
+  ) {}
 
   async list(userId: string) {
     if (env.NODE_ENV !== "test") {
@@ -30,29 +34,29 @@ export class CertificateService {
               credentialId: c.verifyCode,
               hoursCompleted: trail?.estimatedHours ?? 0,
             };
-          })
+          }),
         );
       } catch {
         // fallback
       }
     }
-      const certs = Array.from(this.inMemoryCerts.values()).filter(c => c.userId === userId);
-      return Promise.all(
-        certs.map(async (c) => {
-          const trail = await this.trails.get(c.trailId).catch(() => null);
-          return {
-            id: c.id,
-            userName: c.userName,
-            trailId: c.trailId,
-            trailName: c.trailTitle,
-            technology: trail?.technology ?? "N/A",
-            level: trail?.level ?? "N/A",
-            issuedAt: c.issuedAt,
-            credentialId: c.verifyCode,
-            hoursCompleted: trail?.estimatedHours ?? 0,
-          };
-        })
-      );
+    const certs = Array.from(this.inMemoryCerts.values()).filter((c) => c.userId === userId);
+    return Promise.all(
+      certs.map(async (c) => {
+        const trail = await this.trails.get(c.trailId).catch(() => null);
+        return {
+          id: c.id,
+          userName: c.userName,
+          trailId: c.trailId,
+          trailName: c.trailTitle,
+          technology: trail?.technology ?? "N/A",
+          level: trail?.level ?? "N/A",
+          issuedAt: c.issuedAt,
+          credentialId: c.verifyCode,
+          hoursCompleted: trail?.estimatedHours ?? 0,
+        };
+      }),
+    );
   }
 
   async get(id: string, userId: string) {
@@ -102,18 +106,25 @@ export class CertificateService {
 
   async generate(input: { trailId: string; userName: string; userId: string }) {
     const trail = await this.trails.get(input.trailId);
-    
-    let isCompleted = trail.status === "completed" || trail.progress === 100;
-    if (env.NODE_ENV !== "test") {
+
+    let isCompleted = false;
+    if (env.NODE_ENV === "test") {
+      const progress = await this.progressService.list(input.userId);
+      isCompleted = progress.some(
+        (item) => item.trailId === input.trailId && item.status === "completed",
+      );
+    } else {
       try {
         const progress = await prisma.trailProgress.findUnique({
-          where: { userId_trailId: { userId: input.userId, trailId: input.trailId } }
+          where: { userId_trailId: { userId: input.userId, trailId: input.trailId } },
         });
-        if (progress) {
-          isCompleted = progress.status === "completed";
-        }
-      } catch {
-        // Offline: use trail in-memory state
+        isCompleted = progress?.status === "completed";
+      } catch (error) {
+        if (env.NODE_ENV === "production") throw error;
+        const progress = await this.progressService.list(input.userId);
+        isCompleted = progress.some(
+          (item) => item.trailId === input.trailId && item.status === "completed",
+        );
       }
     }
 
@@ -129,7 +140,7 @@ export class CertificateService {
       try {
         const existing = await prisma.certificate.findFirst({
           where: { userId: input.userId, trailId: input.trailId },
-          include: { user: true }
+          include: { user: true },
         });
 
         if (existing) {
@@ -151,7 +162,7 @@ export class CertificateService {
     }
 
     const existingMem = Array.from(this.inMemoryCerts.values()).find(
-      c => c.userId === input.userId && c.trailId === input.trailId
+      (c) => c.userId === input.userId && c.trailId === input.trailId,
     );
     if (existingMem) {
       return {
@@ -169,9 +180,9 @@ export class CertificateService {
 
     const suffix = randomUUID().slice(0, 8).toUpperCase();
     const verifyCode = `GEO-${trail.technology
-        .replace(/[^A-Za-z]/g, "")
-        .slice(0, 3)
-        .toUpperCase()}-${new Date().getFullYear()}-${suffix}`;
+      .replace(/[^A-Za-z]/g, "")
+      .slice(0, 3)
+      .toUpperCase()}-${new Date().getFullYear()}-${suffix}`;
 
     const certId = randomUUID();
     const issuedAt = new Date().toISOString();
@@ -186,7 +197,7 @@ export class CertificateService {
             trailTitle: trail.title,
             verifyCode,
           },
-          include: { user: true }
+          include: { user: true },
         });
 
         return {
@@ -204,27 +215,27 @@ export class CertificateService {
         // fallback to memory
       }
     }
-      const record = {
-        id: certId,
-        userId: input.userId,
-        userName: input.userName,
-        trailId: trail.id,
-        trailTitle: trail.title,
-        verifyCode,
-        issuedAt,
-      };
-      this.inMemoryCerts.set(certId, record);
+    const record = {
+      id: certId,
+      userId: input.userId,
+      userName: input.userName,
+      trailId: trail.id,
+      trailTitle: trail.title,
+      verifyCode,
+      issuedAt,
+    };
+    this.inMemoryCerts.set(certId, record);
 
-      return {
-        id: certId,
-        userName: input.userName,
-        trailId: trail.id,
-        trailName: trail.title,
-        technology: trail.technology,
-        level: trail.level,
-        issuedAt,
-        credentialId: verifyCode,
-        hoursCompleted: trail.estimatedHours,
-      };
+    return {
+      id: certId,
+      userName: input.userName,
+      trailId: trail.id,
+      trailName: trail.title,
+      technology: trail.technology,
+      level: trail.level,
+      issuedAt,
+      credentialId: verifyCode,
+      hoursCompleted: trail.estimatedHours,
+    };
   }
 }
