@@ -19,8 +19,8 @@ export class UserService {
 
     let firstName = "Dev";
     let lastName = "User";
-    let email = userToken?.email ?? "dev@geoexplorer.dev";
-    
+    const email = userToken?.email ?? "dev@geoexplorer.dev";
+
     if (userToken?.user_metadata) {
       if (userToken.user_metadata.first_name) firstName = userToken.user_metadata.first_name;
       if (userToken.user_metadata.last_name) lastName = userToken.user_metadata.last_name;
@@ -31,7 +31,14 @@ export class UserService {
     let certificates: any[] = [];
     let history: any[] = [];
 
-    if (env.NODE_ENV !== "test") {
+    if (env.NODE_ENV === "test") {
+      const cached = this.inMemoryUsers.get(id);
+      if (cached) {
+        userCreatedAt = cached.createdAt;
+      } else {
+        this.inMemoryUsers.set(id, { id, firstName, lastName, email, createdAt: userCreatedAt });
+      }
+    } else {
       try {
         const user = await prisma.user.upsert({
           where: { id },
@@ -42,7 +49,8 @@ export class UserService {
         savedProgress = await prisma.trailProgress.findMany({ where: { userId: id } });
         certificates = await prisma.certificate.findMany({ where: { userId: id } });
         history = await prisma.challengeHistory.findMany({ where: { userId: id } });
-      } catch {
+      } catch (err) {
+        if (env.NODE_ENV === "production") throw err;
         const cached = this.inMemoryUsers.get(id);
         if (cached) {
           userCreatedAt = cached.createdAt;
@@ -50,21 +58,14 @@ export class UserService {
           this.inMemoryUsers.set(id, { id, firstName, lastName, email, createdAt: userCreatedAt });
         }
       }
-    } else {
-      const cached = this.inMemoryUsers.get(id);
-      if (cached) {
-        userCreatedAt = cached.createdAt;
-      } else {
-        this.inMemoryUsers.set(id, { id, firstName, lastName, email, createdAt: userCreatedAt });
-      }
     }
 
-    const trails = await this.trails.list({});
+    const trails = await this.trails.list({}, id);
 
     const effective = savedProgress.length
-      ? savedProgress.map(p => ({ status: p.status, percent: p.progress }))
+      ? savedProgress.map((p) => ({ status: p.status, percent: p.progress }))
       : trails.map((trail) => ({ status: trail.status, percent: trail.progress }));
-    
+
     const active = effective.filter((item) => item.status === "in_progress");
     const currentProgress = active.length
       ? Math.round(active.reduce((sum, item) => sum + item.percent, 0) / active.length)
@@ -90,4 +91,3 @@ export class UserService {
     };
   }
 }
-
