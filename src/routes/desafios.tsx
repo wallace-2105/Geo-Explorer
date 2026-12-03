@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { getFallbackPhases } from "@/data/phase-challenges.fallback";
 import { DifficultyBadge, LevelBadge, TechBadge } from "@/components/shared/badges";
 import { PageHeader } from "@/components/shared/page-header";
 import { ProtectedRoute } from "@/components/shared/protected-route";
@@ -93,20 +92,18 @@ interface PhaseChallenge {
 }
 
 // ─── Language Phases Mode ────────────────────────────────────────────────────
-function useLanguagePhases(technology: Technology, level: Level, difficulty: Difficulty, enabled: boolean) {
+function useLanguagePhases(
+  technology: Technology,
+  level: Level,
+  difficulty: Difficulty,
+  enabled: boolean,
+) {
   return useQuery({
     queryKey: ["lang-phases", technology, level, difficulty],
-    queryFn: async () => {
-      try {
-        const data = await apiRequest<PhaseChallenge[]>(
-          `/${technology.toLowerCase()}/phases?level=${encodeURIComponent(level)}&difficulty=${difficulty}`
-        );
-        if (data && data.length > 0) return data;
-      } catch (err) {
-        console.warn("Backend indisponível para carregar fases, usando fallback local:", err);
-      }
-      return getFallbackPhases(technology, level, difficulty);
-    },
+    queryFn: () =>
+      apiRequest<PhaseChallenge[]>(
+        `/${technology.toLowerCase()}/phases?level=${encodeURIComponent(level)}&difficulty=${difficulty}`,
+      ),
     enabled,
     staleTime: 1000 * 60 * 60,
   });
@@ -114,40 +111,11 @@ function useLanguagePhases(technology: Technology, level: Level, difficulty: Dif
 
 function useLanguageSubmit(technology: Technology) {
   return useMutation({
-    mutationFn: async ({ id, code }: { id: string; code: string }) => {
-      try {
-        return await apiRequest<PhaseEvalResult>(`/${technology.toLowerCase()}/phases/${id}/submit`, {
-          method: "POST",
-          body: JSON.stringify({ code }),
-        });
-      } catch (err) {
-        console.warn("Backend indisponível para avaliar submissão, simulando localmente:", err);
-        const hasContent =
-          code.trim().length > 30 &&
-          !code.includes("// sua solução aqui") &&
-          !code.includes("# sua solução aqui") &&
-          !code.includes("// Escreva seu código");
-
-        return {
-          passedTests: hasContent ? 2 : 0,
-          totalTests: 2,
-          score: hasContent ? 100 : 0,
-          status: (hasContent ? "passed" : "failed") as "passed" | "failed",
-          feedback: hasContent
-            ? "Solução aceita (avaliação de demonstração local). Inicie o backend com `npm run dev:api` para compilação estrita e execução de testes em Node/Python."
-            : "Solução parece incompleta. Implemente o código antes de enviar.",
-          results: [
-            {
-              passed: hasContent,
-              description: "Validação básica de código",
-              input: "chamada padrão",
-              expected: "sucesso",
-              received: hasContent ? "sucesso" : "incompleto",
-            },
-          ],
-        };
-      }
-    },
+    mutationFn: ({ id, code }: { id: string; code: string }) =>
+      apiRequest<PhaseEvalResult>(`/${technology.toLowerCase()}/phases/${id}/submit`, {
+        method: "POST",
+        body: { code },
+      }),
   });
 }
 
@@ -190,11 +158,20 @@ function PhaseProgressBar({
                 "flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold transition-all",
                 isDone && "bg-success/20 text-success ring-1 ring-success/40",
                 isActive && !isDone && "bg-primary/20 text-primary ring-2 ring-primary/60",
-                !isDone && !isActive && !isLocked && "bg-secondary text-muted-foreground hover:bg-secondary/80",
+                !isDone &&
+                  !isActive &&
+                  !isLocked &&
+                  "bg-secondary text-muted-foreground hover:bg-secondary/80",
                 isLocked && "cursor-not-allowed bg-secondary/40 text-muted-foreground/40",
               )}
             >
-              {isDone ? <CheckCircle2 className="size-4" /> : isLocked ? <Lock className="size-3" /> : p.phase}
+              {isDone ? (
+                <CheckCircle2 className="size-4" />
+              ) : isLocked ? (
+                <Lock className="size-3" />
+              ) : (
+                p.phase
+              )}
             </button>
           );
         })}
@@ -265,7 +242,9 @@ function EvaluationResults({ result }: { result: PhaseEvalResult }) {
             key={i}
             className={cn(
               "rounded-lg border p-3",
-              r.passed ? "border-success/20 bg-success/5" : "border-destructive/20 bg-destructive/5",
+              r.passed
+                ? "border-success/20 bg-success/5"
+                : "border-destructive/20 bg-destructive/5",
             )}
           >
             <div className="flex items-center gap-2">
@@ -309,13 +288,24 @@ function PhaseMode({
   level: Level;
   difficulty: Difficulty;
 }) {
-  const { data: phases, isLoading, isError } = useLanguagePhases(technology, level, difficulty, true);
+  const {
+    data: phases,
+    isLoading,
+    isError,
+  } = useLanguagePhases(technology, level, difficulty, true);
   const submit = useLanguageSubmit(technology);
   const [currentPhase, setCurrentPhase] = useState(1);
   const [code, setCode] = useState("");
   const [evalResult, setEvalResult] = useState<PhaseEvalResult | null>(null);
   const [completedPhases, setCompletedPhases] = useState<Set<number>>(new Set());
   const [showHint, setShowHint] = useState(false);
+  const phase = phases?.find((item) => item.phase === currentPhase) ?? phases?.[0];
+
+  useEffect(() => {
+    if (phase?.starterCode && !code) {
+      setCode(phase.starterCode);
+    }
+  }, [code, phase?.id, phase?.starterCode]);
 
   if (isLoading) {
     return (
@@ -338,14 +328,7 @@ function PhaseMode({
     );
   }
 
-  const phase = phases.find((p) => p.phase === currentPhase) ?? phases[0];
   const allDone = completedPhases.size === phases.length;
-
-  useEffect(() => {
-    if (phase?.starterCode && (!code || code === "")) {
-      setCode(phase.starterCode);
-    }
-  }, [phase?.id, phase?.starterCode]);
 
   if (!phase) return null;
 
@@ -438,7 +421,10 @@ function PhaseMode({
           <ul className="space-y-1.5">
             {phase.requirements.map((req) => (
               <li key={req} className="flex gap-2 text-sm text-muted-foreground">
-                <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                <span
+                  aria-hidden="true"
+                  className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
+                />
                 {req}
               </li>
             ))}
@@ -549,7 +535,8 @@ function ChallengesPage() {
   const submit = useSubmitChallenge();
   const challenge = generate.data;
 
-  const isPhaseMode = technology === "Python" || technology === "JavaScript" || technology === "TypeScript";
+  const isPhaseMode =
+    technology === "Python" || technology === "JavaScript" || technology === "TypeScript";
 
   function handleGenerate() {
     submit.reset();
@@ -599,250 +586,246 @@ function ChallengesPage() {
           }
         />
 
-      <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
-        {/* Sidebar */}
-        <aside className="surface-card h-fit space-y-4 p-5 lg:sticky lg:top-24">
-          <h2 className="font-display text-base font-semibold">Configuração</h2>
+        <div className="grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
+          {/* Sidebar */}
+          <aside className="surface-card h-fit space-y-4 p-5 lg:sticky lg:top-24">
+            <h2 className="font-display text-base font-semibold">Configuração</h2>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="tech">Tecnologia</Label>
-            <Select
-              value={technology}
-              onValueChange={(v) => setTechnology(v as Technology)}
-            >
-              <SelectTrigger id="tech" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TECHNOLOGIES.map((t) => (
-                  <SelectItem key={t} value={t}>
-                    {t}
-                    {(t === "Python" || t === "JavaScript" || t === "TypeScript") && (
-                      <span className="ml-1.5 rounded bg-primary/15 px-1.5 py-0.5 text-xs text-primary">
-                        Fases
-                      </span>
-                    )}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="lvl">Nível</Label>
-            <Select value={level} onValueChange={(v) => setLevel(v as Level)}>
-              <SelectTrigger id="lvl" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {LEVELS.map((l) => (
-                  <SelectItem key={l} value={l}>
-                    {l}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="dif">Dificuldade</Label>
-            <Select
-              value={difficulty}
-              onValueChange={(v) => setDifficulty(v as Difficulty)}
-            >
-              <SelectTrigger id="dif" className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {DIFFICULTIES.map((d) => (
-                  <SelectItem key={d} value={d}>
-                    {DIFFICULTY_LABEL[d]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          {isPhaseMode ? (
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
-              {technology === "Python" ? "🐍" : technology === "JavaScript" ? "🟨" : "📘"} <span className="font-semibold text-primary">Modo {technology} Fases</span>
-              <br />
-              5 desafios progressivos com avaliação real do código. No TS, seu código passará por verificação estrita de compilação! Complete cada fase para desbloquear a próxima.
-            </div>
-          ) : (
-            <>
-              <Button className="w-full" onClick={handleGenerate} disabled={generate.isPending}>
-                {generate.isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                    Gerando desafio…
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="size-4" aria-hidden="true" />
-                    {challenge ? "Gerar novamente" : "Gerar desafio"}
-                  </>
-                )}
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                A geração e a avaliação serão executadas pelo backend (Node.js + IA/MCP).
-              </p>
-            </>
-          )}
-        </aside>
-
-        {/* Main content */}
-        <section aria-live="polite" aria-busy={generate.isPending} className="space-y-6">
-          {isPhaseMode ? (
-            <PhaseMode technology={technology} level={level} difficulty={difficulty} />
-          ) : generate.isPending ? (
-            <div className="surface-card space-y-4 p-6">
-              <Skeleton className="h-6 w-2/3" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-5/6" />
-              <Skeleton className="h-32 w-full rounded-lg" />
-              <Skeleton className="h-40 w-full rounded-lg" />
-            </div>
-          ) : generate.isError ? (
-            <ErrorState
-              title="Não foi possível gerar o desafio"
-              description="O serviço de geração está indisponível no momento."
-              onRetry={handleGenerate}
-            />
-          ) : !challenge ? (
-            <EmptyState
-              title="Nenhum desafio gerado ainda"
-              description="Defina a configuração ao lado e gere seu primeiro desafio."
-              action={
-                <Button size="sm" onClick={handleGenerate}>
-                  <Sparkles className="size-4" aria-hidden="true" />
-                  Gerar desafio
-                </Button>
-              }
-            />
-          ) : (
-            <>
-              <article className="surface-card space-y-5 p-6">
-                <div className="flex flex-wrap gap-2">
-                  <TechBadge technology={challenge.technology} />
-                  <LevelBadge level={challenge.level} />
-                  <DifficultyBadge difficulty={challenge.difficulty} />
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 font-mono text-xs text-muted-foreground ring-1 ring-inset ring-border">
-                    <Terminal className="size-3" aria-hidden="true" />
-                    {challenge.language}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  <h2 className="text-xl font-semibold">{challenge.title}</h2>
-                  <p className="text-sm leading-relaxed text-muted-foreground">
-                    {challenge.description}
-                  </p>
-                </div>
-
-                <div className="space-y-2">
-                  <h3 className="text-sm font-semibold">Requisitos</h3>
-                  <ul className="space-y-1.5">
-                    {challenge.requirements.map((req) => (
-                      <li key={req} className="flex gap-2 text-sm text-muted-foreground">
-                        <span
-                          aria-hidden="true"
-                          className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
-                        />
-                        {req}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="space-y-3">
-                  <h3 className="text-sm font-semibold">Exemplos</h3>
-                  {challenge.examples.map((ex, i) => (
-                    <div key={i} className="rounded-lg border border-border bg-surface p-4">
-                      <p className="font-mono text-xs text-muted-foreground">Entrada</p>
-                      <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
-                        {ex.input}
-                      </pre>
-                      <p className="mt-3 font-mono text-xs text-muted-foreground">Saída</p>
-                      <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
-                        {ex.output}
-                      </pre>
-                      {ex.explanation ? (
-                        <p className="mt-3 text-xs text-muted-foreground">{ex.explanation}</p>
-                      ) : null}
-                    </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="tech">Tecnologia</Label>
+              <Select value={technology} onValueChange={(v) => setTechnology(v as Technology)}>
+                <SelectTrigger id="tech" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TECHNOLOGIES.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                      {(t === "Python" || t === "JavaScript" || t === "TypeScript") && (
+                        <span className="ml-1.5 rounded bg-primary/15 px-1.5 py-0.5 text-xs text-primary">
+                          Fases
+                        </span>
+                      )}
+                    </SelectItem>
                   ))}
-                </div>
-              </article>
+                </SelectContent>
+              </Select>
+            </div>
 
-              <section className="surface-card space-y-4 p-6" aria-labelledby="solucao">
-                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                  <h2 id="solucao" className="truncate text-lg font-semibold">
-                    Sua solução
-                  </h2>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setCode(challenge.starterCode)}
-                    className="shrink-0"
-                  >
-                    <RefreshCw className="size-4" aria-hidden="true" />
-                    Restaurar base
+            <div className="space-y-1.5">
+              <Label htmlFor="lvl">Nível</Label>
+              <Select value={level} onValueChange={(v) => setLevel(v as Level)}>
+                <SelectTrigger id="lvl" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {LEVELS.map((l) => (
+                    <SelectItem key={l} value={l}>
+                      {l}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="dif">Dificuldade</Label>
+              <Select value={difficulty} onValueChange={(v) => setDifficulty(v as Difficulty)}>
+                <SelectTrigger id="dif" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {DIFFICULTIES.map((d) => (
+                    <SelectItem key={d} value={d}>
+                      {DIFFICULTY_LABEL[d]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            {isPhaseMode ? (
+              <div className="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-muted-foreground">
+                {technology === "Python" ? "🐍" : technology === "JavaScript" ? "🟨" : "📘"}{" "}
+                <span className="font-semibold text-primary">Modo {technology} Fases</span>
+                <br />5 desafios progressivos com avaliação real do código. No TS, seu código
+                passará por verificação estrita de compilação! Complete cada fase para desbloquear a
+                próxima.
+              </div>
+            ) : (
+              <>
+                <Button className="w-full" onClick={handleGenerate} disabled={generate.isPending}>
+                  {generate.isPending ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                      Gerando desafio…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="size-4" aria-hidden="true" />
+                      {challenge ? "Gerar novamente" : "Gerar desafio"}
+                    </>
+                  )}
+                </Button>
+                <p className="text-xs text-muted-foreground">
+                  A geração e a avaliação serão executadas pelo backend (Node.js + IA/MCP).
+                </p>
+              </>
+            )}
+          </aside>
+
+          {/* Main content */}
+          <section aria-live="polite" aria-busy={generate.isPending} className="space-y-6">
+            {isPhaseMode ? (
+              <PhaseMode technology={technology} level={level} difficulty={difficulty} />
+            ) : generate.isPending ? (
+              <div className="surface-card space-y-4 p-6">
+                <Skeleton className="h-6 w-2/3" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <Skeleton className="h-32 w-full rounded-lg" />
+                <Skeleton className="h-40 w-full rounded-lg" />
+              </div>
+            ) : generate.isError ? (
+              <ErrorState
+                title="Não foi possível gerar o desafio"
+                description="O serviço de geração está indisponível no momento."
+                onRetry={handleGenerate}
+              />
+            ) : !challenge ? (
+              <EmptyState
+                title="Nenhum desafio gerado ainda"
+                description="Defina a configuração ao lado e gere seu primeiro desafio."
+                action={
+                  <Button size="sm" onClick={handleGenerate}>
+                    <Sparkles className="size-4" aria-hidden="true" />
+                    Gerar desafio
                   </Button>
-                </div>
-
-                <Label htmlFor="codigo" className="sr-only">
-                  Código da solução
-                </Label>
-                <Textarea
-                  id="codigo"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  spellCheck={false}
-                  rows={14}
-                  className="resize-y bg-surface font-mono text-sm leading-relaxed"
-                />
-
-                <div className="grid gap-3 sm:flex sm:items-center sm:justify-between">
-                  <p className="text-xs text-muted-foreground">
-                    A avaliação real será feita pelo backend.
-                  </p>
-                  <Button onClick={handleSubmit} disabled={submit.isPending} className="shrink-0">
-                    {submit.isPending ? (
-                      <>
-                        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-                        Enviando…
-                      </>
-                    ) : (
-                      <>
-                        <Send className="size-4" aria-hidden="true" />
-                        Enviar solução
-                      </>
-                    )}
-                  </Button>
-                </div>
-
-                {submit.data ? (
-                  <div
-                    role="status"
-                    className={
-                      submit.data.status === "passed"
-                        ? "rounded-lg border border-success/40 bg-success/10 p-4"
-                        : "rounded-lg border border-destructive/40 bg-destructive/10 p-4"
-                    }
-                  >
-                    <p className="text-sm font-semibold">
-                      {submit.data.status === "passed" ? "Solução aceita" : "Solução recusada"} ·{" "}
-                      <span className="font-mono">{submit.data.score}/100</span>
-                    </p>
-                    <p className="mt-1 text-sm text-muted-foreground">{submit.data.feedback}</p>
+                }
+              />
+            ) : (
+              <>
+                <article className="surface-card space-y-5 p-6">
+                  <div className="flex flex-wrap gap-2">
+                    <TechBadge technology={challenge.technology} />
+                    <LevelBadge level={challenge.level} />
+                    <DifficultyBadge difficulty={challenge.difficulty} />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 font-mono text-xs text-muted-foreground ring-1 ring-inset ring-border">
+                      <Terminal className="size-3" aria-hidden="true" />
+                      {challenge.language}
+                    </span>
                   </div>
-                ) : null}
-              </section>
-            </>
-          )}
-        </section>
-      </div>
+
+                  <div className="space-y-2">
+                    <h2 className="text-xl font-semibold">{challenge.title}</h2>
+                    <p className="text-sm leading-relaxed text-muted-foreground">
+                      {challenge.description}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <h3 className="text-sm font-semibold">Requisitos</h3>
+                    <ul className="space-y-1.5">
+                      {challenge.requirements.map((req) => (
+                        <li key={req} className="flex gap-2 text-sm text-muted-foreground">
+                          <span
+                            aria-hidden="true"
+                            className="mt-2 size-1.5 shrink-0 rounded-full bg-primary"
+                          />
+                          {req}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-semibold">Exemplos</h3>
+                    {challenge.examples.map((ex, i) => (
+                      <div key={i} className="rounded-lg border border-border bg-surface p-4">
+                        <p className="font-mono text-xs text-muted-foreground">Entrada</p>
+                        <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
+                          {ex.input}
+                        </pre>
+                        <p className="mt-3 font-mono text-xs text-muted-foreground">Saída</p>
+                        <pre className="mt-1 overflow-x-auto font-mono text-xs text-foreground">
+                          {ex.output}
+                        </pre>
+                        {ex.explanation ? (
+                          <p className="mt-3 text-xs text-muted-foreground">{ex.explanation}</p>
+                        ) : null}
+                      </div>
+                    ))}
+                  </div>
+                </article>
+
+                <section className="surface-card space-y-4 p-6" aria-labelledby="solucao">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <h2 id="solucao" className="truncate text-lg font-semibold">
+                      Sua solução
+                    </h2>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setCode(challenge.starterCode)}
+                      className="shrink-0"
+                    >
+                      <RefreshCw className="size-4" aria-hidden="true" />
+                      Restaurar base
+                    </Button>
+                  </div>
+
+                  <Label htmlFor="codigo" className="sr-only">
+                    Código da solução
+                  </Label>
+                  <Textarea
+                    id="codigo"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    spellCheck={false}
+                    rows={14}
+                    className="resize-y bg-surface font-mono text-sm leading-relaxed"
+                  />
+
+                  <div className="grid gap-3 sm:flex sm:items-center sm:justify-between">
+                    <p className="text-xs text-muted-foreground">
+                      A avaliação real será feita pelo backend.
+                    </p>
+                    <Button onClick={handleSubmit} disabled={submit.isPending} className="shrink-0">
+                      {submit.isPending ? (
+                        <>
+                          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+                          Enviando…
+                        </>
+                      ) : (
+                        <>
+                          <Send className="size-4" aria-hidden="true" />
+                          Enviar solução
+                        </>
+                      )}
+                    </Button>
+                  </div>
+
+                  {submit.data ? (
+                    <div
+                      role="status"
+                      className={
+                        submit.data.status === "passed"
+                          ? "rounded-lg border border-success/40 bg-success/10 p-4"
+                          : "rounded-lg border border-destructive/40 bg-destructive/10 p-4"
+                      }
+                    >
+                      <p className="text-sm font-semibold">
+                        {submit.data.status === "passed" ? "Solução aceita" : "Solução recusada"} ·{" "}
+                        <span className="font-mono">{submit.data.score}/100</span>
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">{submit.data.feedback}</p>
+                    </div>
+                  ) : null}
+                </section>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </ProtectedRoute>
   );
