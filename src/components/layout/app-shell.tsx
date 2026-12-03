@@ -90,17 +90,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
 
           <div className="hidden items-center gap-3 lg:flex">
+            <NavLinks />
             {user ? (
-              <>
-                <NavLinks />
-                <Button variant="ghost" size="sm" onClick={() => signOut()}>
-                  Sair
-                </Button>
-                <Button asChild size="sm">
-                  <Link to="/desafios">Gerar desafio</Link>
-                </Button>
-              </>
-            ) : null}
+              <Button variant="ghost" size="sm" onClick={() => signOut()}>
+                Sair
+              </Button>
+            ) : (
+              <Button asChild variant="ghost" size="sm">
+                <Link to="/login">Entrar</Link>
+              </Button>
+            )}
+            <Button asChild size="sm">
+              <Link to="/desafios">Gerar desafio</Link>
+            </Button>
           </div>
 
           <Sheet open={open} onOpenChange={setOpen}>
@@ -117,15 +119,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             <SheetContent side="right" className="w-72 bg-surface">
               <SheetTitle className="px-1 font-display">Navegação</SheetTitle>
               <div className="mt-4 px-1">
+                <NavLinks vertical onNavigate={() => setOpen(false)} />
                 {user ? (
-                  <>
-                    <NavLinks vertical onNavigate={() => setOpen(false)} />
-                    <Button variant="ghost" className="mt-4 w-full justify-start text-destructive" onClick={() => signOut()}>
-                      Sair da conta
-                    </Button>
-                  </>
+                  <Button
+                    variant="ghost"
+                    className="mt-4 w-full justify-start text-destructive"
+                    onClick={() => signOut()}
+                  >
+                    Sair da conta
+                  </Button>
                 ) : (
-                  <p className="text-sm text-muted-foreground">Faça login para acessar o menu.</p>
+                  <Button asChild variant="outline" className="mt-4 w-full">
+                    <Link to="/login" onClick={() => setOpen(false)}>
+                      Entrar (opcional)
+                    </Link>
+                  </Button>
                 )}
               </div>
             </SheetContent>
