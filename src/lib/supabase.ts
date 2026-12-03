@@ -1,12 +1,10 @@
-import { createClient } from "@supabase/supabase-js";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-const supabaseUrl = (import.meta.env["VITE_SUPABASE_URL"] as string) || "";
-const supabaseAnonKey = (import.meta.env["VITE_SUPABASE_ANON_KEY"] as string) || "";
+const supabaseUrl = ((import.meta.env["VITE_SUPABASE_URL"] as string) || "").trim();
+const supabaseAnonKey = ((import.meta.env["VITE_SUPABASE_ANON_KEY"] as string) || "").trim();
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error(
-    "Faltam variáveis de ambiente do Supabase (VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY)",
-  );
-}
+export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
 
-export const supabase = createClient(supabaseUrl || "", supabaseAnonKey || "");
+export const supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : null;

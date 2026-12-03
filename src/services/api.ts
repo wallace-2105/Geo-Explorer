@@ -8,19 +8,26 @@
 
 import { supabase } from "../lib/supabase";
 
-let baseUrl = (import.meta.env["VITE_API_URL"] as string | undefined) ?? "/api";
+const rawApiUrl = (import.meta.env["VITE_API_URL"] as string | undefined)?.trim();
+const isBrowserNonLocalhost =
+  typeof window !== "undefined" &&
+  window.location.hostname !== "localhost" &&
+  window.location.hostname !== "127.0.0.1";
+const isLocalApiUrl = Boolean(
+  rawApiUrl && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(rawApiUrl),
+);
+const hasUsableApiUrl = Boolean(rawApiUrl) && !(isBrowserNonLocalhost && isLocalApiUrl);
+
+let baseUrl = hasUsableApiUrl ? rawApiUrl! : "/api";
 if (baseUrl.endsWith("/")) baseUrl = baseUrl.slice(0, -1);
 if (baseUrl.startsWith("http") && !baseUrl.endsWith("/api")) {
   baseUrl += "/api";
 }
 export const API_BASE_URL: string = baseUrl;
 
-// USE_MOCKS só ativa se explicitamente setado como "true".
-// Se VITE_API_URL estiver definida, sempre usa API real (ignorando VITE_USE_MOCKS).
-const hasApiUrl = !!(import.meta.env["VITE_API_URL"] as string | undefined);
-export const USE_MOCKS: boolean = hasApiUrl
-  ? false
-  : (import.meta.env["VITE_USE_MOCKS"] as string | undefined) === "true";
+// Usa mocks quando VITE_USE_MOCKS=true ou quando nenhuma API remota utilizável está configurada.
+const explicitMocks = import.meta.env["VITE_USE_MOCKS"] as string | undefined;
+export const USE_MOCKS: boolean = explicitMocks === "true" || !hasUsableApiUrl;
 
 export class ApiError extends Error {
   status: number;
@@ -43,11 +50,13 @@ export async function apiRequest<T>(
 
   try {
     let token: string | undefined;
-    try {
-      const { data } = await supabase.auth.getSession();
-      token = data.session?.access_token;
-    } catch {
-      token = undefined;
+    if (supabase) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        token = data.session?.access_token;
+      } catch {
+        token = undefined;
+      }
     }
 
     response = await fetch(`${API_BASE_URL}${path}`, {

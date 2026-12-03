@@ -26,30 +26,37 @@ function toQuery(filters: TrailFilters): string {
 
 export const trailsService = {
   list(filters: TrailFilters = {}): Promise<Trail[]> {
+    const fallback = () => mockTrails.filter((t) => matchesFilters(t, filters));
     if (USE_MOCKS) {
-      return delay(mockTrails.filter((t) => matchesFilters(t, filters)));
+      return delay(fallback(), 200);
     }
-    return apiRequest<Trail[]>(`/trails${toQuery(filters)}`);
+    return apiRequest<Trail[]>(`/trails${toQuery(filters)}`).catch(() => fallback());
   },
 
   getById(id: string): Promise<Trail> {
-    if (USE_MOCKS) {
+    const fallback = () => {
       const trail = mockTrails.find((t) => t.id === id || t.slug === id);
       if (!trail) return Promise.reject(new Error("Trilha não encontrada."));
-      return delay(trail);
+      return Promise.resolve(trail);
+    };
+    if (USE_MOCKS) {
+      return fallback();
     }
-    return apiRequest<Trail>(`/trails/${id}`);
+    return apiRequest<Trail>(`/trails/${id}`).catch(() => fallback());
   },
 
   listInProgress(): Promise<Trail[]> {
+    const fallback = () => mockTrails.filter((t) => t.status === "in_progress");
     if (USE_MOCKS) {
-      return delay(mockTrails.filter((t) => t.status === "in_progress"));
+      return delay(fallback(), 200);
     }
-    return apiRequest<Trail[]>("/trails?status=in_progress");
+    return apiRequest<Trail[]>("/trails?status=in_progress").catch(() => fallback());
   },
 
   enroll(id: string): Promise<{ trailId: string }> {
-    if (USE_MOCKS) return delay({ trailId: id }, 600);
-    return apiRequest<{ trailId: string }>(`/trails/${id}/enroll`, { method: "POST" });
+    if (USE_MOCKS) return delay({ trailId: id }, 200);
+    return apiRequest<{ trailId: string }>(`/trails/${id}/enroll`, { method: "POST" }).catch(
+      () => ({ trailId: id }),
+    );
   },
 };

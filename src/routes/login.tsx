@@ -42,6 +42,10 @@ function LoginPage() {
   }
 
   const handleOAuthLogin = async (provider: "github" | "google") => {
+    if (!supabase) {
+      toast.info("Autenticação externa não configurada. Você pode continuar sem cadastro.");
+      return;
+    }
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider,
@@ -57,6 +61,11 @@ function LoginPage() {
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!supabase) {
+      toast.info("Autenticação externa não configurada. Redirecionando para o sistema...");
+      navigate({ to: "/" });
+      return;
+    }
     setLoading(true);
 
     try {
