@@ -105,9 +105,7 @@ function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="w-full max-w-md space-y-8 rounded-xl border border-border bg-surface p-8 shadow-xl">
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
-            Geo-Explorer
-          </h1>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">Geo-Explorer</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             {mode === "login"
               ? "Entre na sua conta para continuar seus desafios."
@@ -174,7 +172,13 @@ function LoginPage() {
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? <Loader2 className="size-4 animate-spin" /> : mode === "login" ? "Entrar" : "Criar Conta"}
+            {loading ? (
+              <Loader2 className="size-4 animate-spin" />
+            ) : mode === "login" ? (
+              "Entrar"
+            ) : (
+              "Criar Conta"
+            )}
           </Button>
         </form>
 
@@ -183,9 +187,7 @@ function LoginPage() {
             <span className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-surface px-2 text-muted-foreground">
-              Ou continue com
-            </span>
+            <span className="bg-surface px-2 text-muted-foreground">Ou continue com</span>
           </div>
         </div>
 
@@ -200,16 +202,26 @@ function LoginPage() {
           </Button>
         </div>
 
-        <div className="text-center text-sm">
-          <span className="text-muted-foreground">
-            {mode === "login" ? "Ainda não tem conta? " : "Já tem uma conta? "}
-          </span>
-          <button
-            onClick={() => setMode(mode === "login" ? "signup" : "login")}
-            className="font-medium text-primary hover:underline"
+        <div className="space-y-3 text-center text-sm">
+          <div>
+            <span className="text-muted-foreground">
+              {mode === "login" ? "Ainda não tem conta? " : "Já tem uma conta? "}
+            </span>
+            <button
+              onClick={() => setMode(mode === "login" ? "signup" : "login")}
+              className="font-medium text-primary hover:underline"
+            >
+              {mode === "login" ? "Cadastre-se" : "Faça Login"}
+            </button>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full"
+            onClick={() => navigate({ to: "/" })}
           >
-            {mode === "login" ? "Cadastre-se" : "Faça Login"}
-          </button>
+            Continuar sem cadastro
+          </Button>
         </div>
       </div>
     </div>
