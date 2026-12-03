@@ -203,6 +203,8 @@
 }
 
 /* Hide lovable badge */
-#lovable-badge, [class*='lovable-badge'], [id*='lovable-badge'] {
+#lovable-badge,
+[class*="lovable-badge"],
+[id*="lovable-badge"] {
   display: none !important;
 }
