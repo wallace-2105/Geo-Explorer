@@ -8,7 +8,7 @@
 
 import { supabase } from "../lib/supabase";
 
-const rawApiUrl = (import.meta.env["VITE_API_URL"] as string | undefined)?.trim();
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim();
 const isBrowserNonLocalhost =
   typeof window !== "undefined" &&
   window.location.hostname !== "localhost" &&
@@ -26,7 +26,7 @@ if (baseUrl.startsWith("http") && !baseUrl.endsWith("/api")) {
 export const API_BASE_URL: string = baseUrl;
 
 // Usa mocks quando VITE_USE_MOCKS=true ou quando nenhuma API remota utilizável está configurada.
-const explicitMocks = import.meta.env["VITE_USE_MOCKS"] as string | undefined;
+const explicitMocks = import.meta.env.VITE_USE_MOCKS;
 export const USE_MOCKS: boolean = explicitMocks === "true" || !hasUsableApiUrl;
 
 export class ApiError extends Error {
